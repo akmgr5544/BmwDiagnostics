@@ -231,3 +231,6 @@ AppPackages/
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Plan execution scratch
+.superpowers/

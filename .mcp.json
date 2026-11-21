@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "rea": {
+      "command": "npx",
+      "args": ["-y", "rea-agents@6.10.1", "mcp"]
+    },
+    "freellmapi": {
+      "type": "http",
+      "url": "http://localhost:3001/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FREELLMAPI_API_KEY}"
+      }
+    }
+  }
+}

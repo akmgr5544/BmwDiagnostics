@@ -128,6 +128,22 @@ public class HealthCheckServiceTests
     }
 
     [Fact]
+    public async Task ProbeAll_FindsUnitsBelow0x10()
+    {
+        // A real F36 has units at 0x01 (with active faults) and 0x0D; probing from 0x10 missed both.
+        var dtcs = new Dictionary<byte, IReadOnlyList<DtcRecord>>
+        {
+            [0x01] = [new DtcRecord(0x93090A, (DtcStatus)0xAF)],
+            [0x0D] = [],
+        };
+
+        var report = await ScanSimulatedAsync(Car(dtcs), WithModules(Module(0x10, "Gateway")), new HealthCheckOptions(ProbeAllAddresses: true));
+
+        Assert.Equal(new byte[] { 0x01, 0x0D, 0x10 }, report.Modules.Select(m => m.Address));
+        Assert.Equal(ModuleStatus.HasFaults, report.Modules[0].Status);
+    }
+
+    [Fact]
     public async Task ProbeAll_SkipsFunctionalAddress0xDF_AndPackAddresses()
     {
         CountingTransport? counting = null;
@@ -143,7 +159,7 @@ public class HealthCheckServiceTests
         Assert.Equal(new byte[] { 0x10, 0x12 }, targets.Take(2));
         Assert.DoesNotContain((byte)0xDF, targets);
         Assert.All(targets.GroupBy(t => t), g => Assert.Single(g));
-        Assert.Equal(Enumerable.Range(0x10, 0xEF - 0x10 + 1).Select(a => (byte)a).Where(a => a != 0xDF).Order(), targets.Order());
+        Assert.Equal(Enumerable.Range(0x01, 0xEF - 0x01 + 1).Select(a => (byte)a).Where(a => a != 0xDF).Order(), targets.Order());
     }
 
     [Fact]
@@ -218,6 +234,13 @@ public class HealthCheckServiceTests
         await cts.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.RunAsync(new HealthCheckOptions(), null, cts.Token));
+    }
+
+    [Fact]
+    public void ProbeTimeout_DefaultsToOneSecond()
+    {
+        // A real F36 took up to 990 ms to answer 19 02 (405 ms with mask 0x0D); 250 ms dropped working units.
+        Assert.Equal(TimeSpan.FromSeconds(1), new HealthCheckOptions().ProbeTimeout);
     }
 
     /// <summary>Records reports synchronously (Progress&lt;T&gt; would post them asynchronously).</summary>

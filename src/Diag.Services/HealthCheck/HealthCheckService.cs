@@ -11,7 +11,10 @@ namespace Diag.Services.HealthCheck;
 /// </summary>
 public sealed class HealthCheckService(UdsClient client, KnowledgePack pack, TimeProvider? time = null)
 {
-    private const byte FirstEcuAddress = 0x10;
+    /// <summary>
+    /// 0x01, not 0x10: a real F36 has units at 0x01 (with active faults) and 0x0D, which a 0x10–0xEF probe missed.
+    /// </summary>
+    private const byte FirstEcuAddress = 0x01;
     private const byte LastEcuAddress = 0xEF;
     private const byte FunctionalAddress = 0xDF;
 

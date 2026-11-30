@@ -26,7 +26,9 @@ public class UdsDtcTests
             dtcs);
         var sent = Assert.Single(transport.Sent);
         Assert.Equal(0x12, sent.Target);
-        Assert.Equal(new byte[] { 0x19, 0x02, 0xFF }, sent.Data.ToArray());
+        // Mask 0x0D = testFailed | pending | confirmed. A real F36 answered mask 0xFF with every code each unit
+        // supports (status 0x40/0x50 "test not completed"), about 2,000 records; 0x0D gave its 53 real faults.
+        Assert.Equal(new byte[] { 0x19, 0x02, 0x0D }, sent.Data.ToArray());
     }
 
     [Fact]
@@ -94,5 +96,23 @@ public class UdsDtcTests
         Assert.True(active.IsActive);
 
         Assert.False(new DtcRecord(0x0012AB, DtcStatus.Confirmed).IsActive);
+    }
+
+    [Fact]
+    public async Task ReadDtcs_UnitIgnoresMask_RecordsWithoutFaultBitsAreDropped()
+    {
+        // One F36 unit (0x0D) sent status-0x00 records when asked with mask 0xFF; never trust the unit to filter.
+        var transport = new FakeTransport();
+        transport.OnNextRequest(Reply(0x12,
+            0x59, 0x02, 0xFF,
+            0x03, 0x03, 0x40, 0x50,   // test not completed since clear / this cycle: not a fault
+            0x80, 0x40, 0x80, 0x0C,   // pending + confirmed: a fault
+            0x03, 0x03, 0x41, 0x00,   // no status bits: not a fault
+            0x03, 0x17, 0x82, 0x2F)); // failed now: a fault
+        var client = new UdsClient(transport);
+
+        var dtcs = await client.ReadDtcsAsync(0x12, Ct());
+
+        Assert.Equal(new uint[] { 0x804080, 0x031782 }, dtcs.Select(d => d.Code));
     }
 }

@@ -15,6 +15,13 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
     private const ushort VinDid = 0xF190;
     private const int VinLength = 17;
 
+    /// <summary>
+    /// The status bits that make a code a stored fault: testFailed, pending, confirmed (0x0D).
+    /// Mask 0xFF also matches "test not completed" (0x10, 0x40): on a real F36 that returned every code each unit
+    /// supports, about 2,000 records, instead of its 53 real faults.
+    /// </summary>
+    public const DtcStatus StoredFaultMask = DtcStatus.TestFailed | DtcStatus.Pending | DtcStatus.Confirmed;
+
     /// <summary>Time to wait for the first answer.</summary>
     public TimeSpan P2 { get; set; } = TimeSpan.FromSeconds(2);
 
@@ -95,18 +102,19 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
         return response.Data[2..].ToArray();
     }
 
-    /// <summary>Reads every stored fault code (ReadDTCInformation 0x19, reportDTCByStatusMask, mask 0xFF).</summary>
+    /// <summary>Reads the stored faults (ReadDTCInformation 0x19, reportDTCByStatusMask, <see cref="StoredFaultMask"/>).</summary>
     public Task<IReadOnlyList<DtcRecord>> ReadDtcsAsync(byte target, CancellationToken ct) =>
         ReadDtcsAsync(target, P2, ct);
 
     /// <summary>
-    /// Reads every stored fault code. <paramref name="firstResponseTimeout"/> replaces P2 for this request only;
-    /// P2* after "response pending" is unchanged.
+    /// Reads the stored faults: codes whose status has testFailed, pending or confirmed set.
+    /// <paramref name="firstResponseTimeout"/> replaces P2 for this request only; P2* after "response pending" is unchanged.
+    /// Records without those bits are dropped even if the unit sends them: units don't all honour the mask.
     /// </summary>
     public async Task<IReadOnlyList<DtcRecord>> ReadDtcsAsync(
         byte target, TimeSpan firstResponseTimeout, CancellationToken ct)
     {
-        byte[] request = [ReadDtcInformation, ReportDtcByStatusMask, 0xFF];
+        byte[] request = [ReadDtcInformation, ReportDtcByStatusMask, (byte)StoredFaultMask];
         var response = await SendAsync(target, request, request.AsMemory(1, 1), firstResponseTimeout, ct);
 
         // Data after 0x59: sub-function echo, availability mask, then 4-byte records <hi> <mid> <lo> <status>.
@@ -120,7 +128,11 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
         for (var i = 2; i < data.Length; i += DtcRecordLength)
         {
             var code = (uint)(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
-            records.Add(new DtcRecord(code, (DtcStatus)data[i + 3]));
+            var status = (DtcStatus)data[i + 3];
+            if ((status & StoredFaultMask) != 0)
+            {
+                records.Add(new DtcRecord(code, status));
+            }
         }
 
         return records;

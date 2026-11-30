@@ -56,7 +56,7 @@ public sealed class VirtualGateway : IAsyncDisposable
         return Task.FromResult(gateway);
     }
 
-    public string AnnouncementText => $"DIAGADR{_car.GatewayAddress}BMWMAC001A37000000BMWVIN{_car.Vin}";
+    public string AnnouncementText => $"DIAGADR{_car.GatewayAddress:X2}BMWMAC001A37000000BMWVIN{_car.Vin}";
 
     private async Task UdpLoopAsync()
     {

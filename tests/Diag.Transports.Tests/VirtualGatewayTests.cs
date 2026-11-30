@@ -177,6 +177,6 @@ public class VirtualGatewayTests
 
         var text = Encoding.ASCII.GetString(reply.Buffer.AsSpan(HsfzFrame.HeaderLength));
         Assert.Contains("BMWVIN" + FakeVin, text);
-        Assert.StartsWith("DIAGADR16", text);
+        Assert.StartsWith("DIAGADR10", text); // hex, as the real gateway sends it
     }
 }

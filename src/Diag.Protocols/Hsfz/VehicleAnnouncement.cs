@@ -12,9 +12,12 @@ public sealed record VehicleAnnouncement(string Vin, byte GatewayAddress, string
     private const string VinMarker = "BMWVIN";
     private const int VinLength = 17;
     private const int MacLength = 12;
+    private const int MaxGatewayDigits = 2;
+    private const string NextMarkerPrefix = "BMW";
 
     /// <summary>
-    /// Parses an announcement payload of the form <c>DIAGADR&lt;decimal&gt;BMWMAC&lt;12 hex&gt;BMWVIN&lt;17 chars&gt;</c>.
+    /// Parses an announcement payload of the form <c>DIAGADR&lt;2 hex&gt;BMWMAC&lt;12 hex&gt;BMWVIN&lt;17 chars&gt;</c>.
+    /// The gateway address is hex: a real F36 sends <c>DIAGADR10</c> and answers at 0x10.
     /// The MAC field is optional. Returns null when the payload is not a usable announcement.
     /// </summary>
     public static VehicleAnnouncement? TryParse(ReadOnlySpan<byte> payload, IPAddress from)
@@ -36,9 +39,9 @@ public sealed record VehicleAnnouncement(string Vin, byte GatewayAddress, string
             return null;
         }
 
-        var gatewayDigits = ReadDigitsAfter(text, GatewayMarker);
+        var gatewayDigits = ReadHexAfter(text, GatewayMarker, MaxGatewayDigits);
         if (gatewayDigits is null
-            || !byte.TryParse(gatewayDigits, NumberStyles.None, CultureInfo.InvariantCulture, out var gateway))
+            || !byte.TryParse(gatewayDigits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var gateway))
         {
             return null;
         }
@@ -64,7 +67,11 @@ public sealed record VehicleAnnouncement(string Vin, byte GatewayAddress, string
         return text.Length - start >= length ? text.Substring(start, length) : null;
     }
 
-    private static string? ReadDigitsAfter(string text, string marker)
+    /// <summary>
+    /// Reads up to <paramref name="maxDigits"/> hex digits after the marker. Bounded on purpose: the next marker
+    /// (<c>BMWMAC</c>, <c>BMWVIN</c>) starts with 'B', itself a hex digit.
+    /// </summary>
+    private static string? ReadHexAfter(string text, string marker, int maxDigits)
     {
         var index = text.IndexOf(marker, StringComparison.Ordinal);
         if (index < 0)
@@ -74,7 +81,10 @@ public sealed record VehicleAnnouncement(string Vin, byte GatewayAddress, string
 
         var start = index + marker.Length;
         var end = start;
-        while (end < text.Length && char.IsAsciiDigit(text[end]))
+        while (end < text.Length
+            && end - start < maxDigits
+            && char.IsAsciiHexDigit(text[end])
+            && string.CompareOrdinal(text, end, NextMarkerPrefix, 0, NextMarkerPrefix.Length) != 0)
         {
             end++;
         }

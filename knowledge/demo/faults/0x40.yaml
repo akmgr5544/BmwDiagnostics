@@ -1,0 +1,6 @@
+module: "0x40"
+faults:
+  - code: "0x801C20"
+    severity: info
+    title: { en: "Voltage dipped during engine start" }
+    sources: ["made-up demo data, not real"]

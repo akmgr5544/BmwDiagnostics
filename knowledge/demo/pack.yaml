@@ -1,0 +1,7 @@
+# DEMO PACK: made-up data for the simulator and screenshots only.
+# demo: true means the app refuses to use it with a real car.
+schema: 1
+id: demo
+version: 0.1.0
+title: { en: "Demo car (made-up data)" }
+demo: true

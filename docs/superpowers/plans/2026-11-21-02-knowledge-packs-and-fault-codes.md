@@ -46,18 +46,22 @@ knowledge/fg-series/      pack.yaml, modules.yaml                 (shipped; real
 knowledge/demo/           pack.yaml, modules.yaml, faults/0x12.yaml, faults/0x40.yaml   (made-up, demo: true)
 src/Diag.Protocols/Uds/   DtcStatus.cs, DtcRecord.cs, UdsClient.cs (modified)
 src/Diag.Simulator/       VirtualCar.cs, VirtualGateway.cs (modified)
-src/Diag.Knowledge/       Diag.Knowledge.csproj, LocalizedText.cs, Severity.cs, KnownModule.cs, FaultInfo.cs,
-                          KnowledgePack.cs, KnowledgePackException.cs, KnowledgePackLoader.cs,
-                          Yaml/PackFiles.cs (YAML DTOs, internal)
-src/Diag.Services/        Diag.Services.csproj, HealthCheck/HealthCheckService.cs, HealthCheck/HealthReport.cs,
-                          HealthCheck/ModuleResult.cs, HealthCheck/FoundFault.cs, HealthCheck/Verdict.cs,
-                          HealthCheck/HealthCheckOptions.cs, HealthCheck/HealthCheckProgress.cs
-src/Diag.Cli/Commands/    ScanCommand.cs, PackCheckCommand.cs, SimulatedCar.cs (modified)
+src/Diag.Knowledge/       Diag.Knowledge.csproj
+  Model/                  LocalizedText.cs, Severity.cs, KnownModule.cs, FaultInfo.cs, KnowledgePack.cs   (namespace Diag.Knowledge.Model)
+  Loading/                KnowledgePackLoader.cs                                                         (namespace Diag.Knowledge.Loading)
+  Exceptions/             KnowledgePackException.cs                                                      (namespace Diag.Knowledge.Exceptions)
+  Loading/Yaml/           PackFile.cs, ModulesFile.cs, FaultsFile.cs (YAML DTOs, internal)
+src/Diag.Services/        Diag.Services.csproj
+  HealthCheck/            HealthCheckService.cs, HealthCheckOptions.cs, HealthCheckProgress.cs           (namespace Diag.Services.HealthCheck)
+  HealthCheck/Model/      HealthReport.cs, ModuleResult.cs, FoundFault.cs, ModuleStatus.cs, Verdict.cs    (namespace Diag.Services.HealthCheck.Model)
+src/Diag.Cli/              Program.cs, ServiceRegistration.cs (DI composition root)
+  Features/<Command>/     one folder per command: Discover/, Vin/, Scan/ (ScanCommand, ScanReportWriter, HealthCheckFactory), PackCheck/
+  Shared/                 CliConsole, CarConnector, DiagSessionFactory, KnowledgePackSource, ConnectionOptions, SimulatedCar
 tests/Diag.Protocols.Tests/   UdsDtcTests.cs
 tests/Diag.Transports.Tests/  VirtualGatewayTests.cs (extended)
-tests/Diag.Knowledge.Tests/   LoaderTests.cs, ValidationTests.cs, ShippedPackTests.cs, TestPacks.cs
-tests/Diag.Services.Tests/    HealthCheckServiceTests.cs, VerdictTests.cs
-tests/Diag.Cli.Tests/         ScanCliTests.cs
+tests/Diag.Knowledge.Tests/   Loading/LoaderTests.cs, Loading/ValidationTests.cs, Packs/ShippedPackTests.cs, Model/LocalizedTextTests.cs, Exceptions/KnowledgePackExceptionTests.cs, Support/TestPacks.cs
+tests/Diag.Services.Tests/    HealthCheck/HealthCheckServiceTests.cs, HealthCheck/Model/VerdictTests.cs, Support/{ManualTimeProvider,ScriptedTransport,CountingTransport,TestPack}.cs
+tests/Diag.Cli.Tests/         Features/<Command>/<Command>CommandTests.cs, ServiceRegistrationTests.cs, Support/{CliRunner,FreePorts}.cs
 docs/notes/fault-scan-findings.md   (written in Task 8)
 ```
 
@@ -134,8 +138,8 @@ Behaviour:
 ### Task 3: Knowledge model and pack loader
 
 **Files:**
-- Create: `src/Diag.Knowledge/Diag.Knowledge.csproj` (package `YamlDotNet` 16.3.0), `LocalizedText.cs`, `Severity.cs`, `KnownModule.cs`, `FaultInfo.cs`, `KnowledgePack.cs`, `KnowledgePackException.cs`, `KnowledgePackLoader.cs`, `Yaml/PackFiles.cs`
-- Create: `tests/Diag.Knowledge.Tests/Diag.Knowledge.Tests.csproj`, `TestPacks.cs`, `LoaderTests.cs`
+- Create: `src/Diag.Knowledge/Diag.Knowledge.csproj` (package `YamlDotNet` 16.3.0), `Model/{LocalizedText,Severity,KnownModule,FaultInfo,KnowledgePack}.cs`, `Loading/KnowledgePackLoader.cs`, `Exceptions/KnowledgePackException.cs`, `Loading/Yaml/{PackFile,ModulesFile,FaultsFile}.cs`
+- Create: `tests/Diag.Knowledge.Tests/Diag.Knowledge.Tests.csproj`, `Support/TestPacks.cs`, `Loading/LoaderTests.cs`, `Model/LocalizedTextTests.cs`, `Exceptions/KnowledgePackExceptionTests.cs`
 - Create: `third_party_licenses/YamlDotNet.LICENSE`
 - Modify: `Diag.slnx` (add both projects)
 
@@ -197,7 +201,7 @@ faults:
     - `LocalizedText_Get_FallsBackToEnglish`: `{ en: "Oil", de: "Öl" }.Get("de") == "Öl"`, `.Get("fr") == "Oil"`.
 - [ ] **Step 2: Run** `dotnet test tests/Diag.Knowledge.Tests`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
-  - Deserialize into internal mutable DTOs in `Yaml/PackFiles.cs` with `CamelCaseNamingConvention` and *without* `IgnoreUnmatchedProperties`, so unknown keys are errors.
+  - Deserialize into internal mutable DTOs in `Loading/Yaml/` with `CamelCaseNamingConvention` and *without* `IgnoreUnmatchedProperties`, so unknown keys are errors.
   - Map the DTOs to the public records.
   - Load the `faults/*.yaml` files in ordinal file-name order.
 - [ ] **Step 4: Run.** Expected: PASS.
@@ -208,8 +212,8 @@ faults:
 ### Task 4: Pack validation
 
 **Files:**
-- Modify: `src/Diag.Knowledge/KnowledgePackLoader.cs`
-- Test: `tests/Diag.Knowledge.Tests/ValidationTests.cs`
+- Modify: `src/Diag.Knowledge/Loading/KnowledgePackLoader.cs`
+- Test: `tests/Diag.Knowledge.Tests/Loading/ValidationTests.cs`
 
 **Interfaces:**
 - Consumes: Task 3.
@@ -252,7 +256,7 @@ Rules:
 **Files:**
 - Create: `knowledge/fg-series/pack.yaml`, `knowledge/fg-series/modules.yaml`
 - Create: `knowledge/demo/pack.yaml`, `knowledge/demo/modules.yaml`, `knowledge/demo/faults/0x12.yaml`, `knowledge/demo/faults/0x40.yaml`
-- Create: `tests/Diag.Knowledge.Tests/ShippedPackTests.cs`
+- Create: `tests/Diag.Knowledge.Tests/Packs/ShippedPackTests.cs`
 - Modify: `tests/Diag.Knowledge.Tests/Diag.Knowledge.Tests.csproj` (copy `../../knowledge/**` to the output as `knowledge/**`)
 
 **Content:**
@@ -276,8 +280,8 @@ Rules:
 ### Task 6: Health check service
 
 **Files:**
-- Create: `src/Diag.Services/Diag.Services.csproj` (references Diag.Protocols and Diag.Knowledge), and under `src/Diag.Services/HealthCheck/`: `HealthCheckService.cs`, `HealthReport.cs`, `ModuleResult.cs`, `FoundFault.cs`, `Verdict.cs`, `HealthCheckOptions.cs`, `HealthCheckProgress.cs`
-- Create: `tests/Diag.Services.Tests/Diag.Services.Tests.csproj` (references Services, Simulator and Transports), `HealthCheckServiceTests.cs`, `VerdictTests.cs`
+- Create: `src/Diag.Services/Diag.Services.csproj` (references Diag.Protocols and Diag.Knowledge), and under `src/Diag.Services/HealthCheck/`: `HealthCheckService.cs`, `HealthCheckOptions.cs`, `HealthCheckProgress.cs`, plus `Model/{HealthReport,ModuleResult,FoundFault,ModuleStatus,Verdict}.cs`
+- Create: `tests/Diag.Services.Tests/Diag.Services.Tests.csproj` (references Services, Simulator and Transports), `HealthCheck/HealthCheckServiceTests.cs`, `HealthCheck/Model/VerdictTests.cs`, `Support/*`
 - Modify: `Diag.slnx`
 
 **Interfaces:**
@@ -350,12 +354,12 @@ Any other `HsfzException` (connection lost) and cancellation propagate.
 ### Task 7: CLI `scan` and `pack-check`
 
 **Files:**
-- Create: `src/Diag.Cli/Commands/ScanCommand.cs`, `src/Diag.Cli/Commands/PackCheckCommand.cs`
+- Create: `src/Diag.Cli/Features/Scan/ScanCommand.cs`, `src/Diag.Cli/Features/PackCheck/PackCheckCommand.cs` (feature folders, owner's choice 2026-11-30)
 - Modify:
   - `src/Diag.Cli/Program.cs` (register the commands; add `ExitPackError = 4`)
-  - `src/Diag.Cli/Commands/SimulatedCar.cs` (the demo car)
+  - `src/Diag.Cli/Shared/SimulatedCar.cs` (the demo car)
   - `src/Diag.Cli/Diag.Cli.csproj` (reference Services and Knowledge; copy `../../knowledge/**` to the output as `knowledge/**`)
-- Test: `tests/Diag.Cli.Tests/ScanCliTests.cs`
+- Test: `tests/Diag.Cli.Tests/Features/Scan/ScanCommandTests.cs`, `Features/PackCheck/PackCheckCommandTests.cs`
 
 **Interfaces:**
 - Consumes: `HealthCheckService` and `HealthReport` (Task 6), `KnowledgePackLoader` (Task 3), the shipped packs (Task 5).
@@ -382,14 +386,22 @@ Exit codes:
 - `scan`: 0 when the scan completes (whatever it found), 2 no car (exact "no car" message), 3 communication error, 4 pack error.
 - `pack-check`: 0 when valid; 4 with each problem written to `error`.
 
-- [ ] **Step 1: Write the failing tests** in `ScanCliTests`:
+- [ ] **Step 1: Write the failing tests** in `ScanCommandTests` / `PackCheckCommandTests`:
   - `Scan_Sim_PrintsVerdictCheckSoon_AndBothFaults_ExitCode0`: the output contains `Verdict: Get it checked soon.`, `Engine computer · 12A4B1 · Exhaust gas sensor reading too low (active)`, `[info] Body computer · 801C20` and `[no reply] Rear-seat entertainment (optional, may not be fitted)`.
   - `Scan_DemoPackWithRealHost_Refused_ExitCode4`: running `--host 127.0.0.1 --pack <output>/knowledge/demo` writes `The demo pack contains made-up data and can't be used with a real car.` to `error`. The pack is checked **before** connecting.
   - `Scan_BrokenPack_PrintsProblems_ExitCode4`: a temp pack with a bad code.
   - `PackCheck_FgSeries_PrintsOk_ExitCode0`.
   - `PackCheck_BrokenPack_ListsProblems_ExitCode4`.
 - [ ] **Step 2: Run** `dotnet test tests/Diag.Cli.Tests`. Expected: FAIL.
-- [ ] **Step 3: Implement** the commands, reusing the discovery and connection pattern from `VinCommand`.
+> **Owner decision (2026-11-30): use DI in this task.** Add `Microsoft.Extensions.DependencyInjection` to `Diag.Cli` only; the libraries (`Diag.Protocols`, `Diag.Transports`, `Diag.Knowledge`, `Diag.Services`) stay container-free and keep plain constructor injection.
+> - One composition root in `Program.RunAsync` builds a `ServiceProvider`, and the commands get their services from it instead of calling `new` themselves. Keep the injected `output`/`error` writers so the tests still capture output.
+> - Register `TimeProvider.System`, a pack source that wraps `KnowledgePackLoader.Load`, and an `IDiagSessionFactory` (Cli-internal) whose `OpenAsync(address, port, tester, ct)` connects `EnetTransport` and returns an `IAsyncDisposable` session exposing the `UdsClient`.
+> - `HealthCheckService` needs a connected `UdsClient` and a loaded pack, so it is created per scan with `ActivatorUtilities.CreateInstance<HealthCheckService>(provider, client, pack)`, or through a small factory, never as a singleton.
+> - Move `VinCommand` to the same factory so there is one way to open a connection.
+> - Add `third_party_licenses/Microsoft.Extensions.DependencyInjection.LICENSE` (MIT).
+> - Extra test: `Program_ServiceProvider_ResolvesAllCommandDependencies` builds the provider and resolves every registered service.
+
+- [ ] **Step 3: Implement** the commands, reusing the discovery and connection pattern from `VinCommand` (through the DI-registered session factory; see the note above).
 - [ ] **Step 4: Run** `dotnet test Diag.slnx`. Expected: all PASS. Then run `dotnet run --project src/Diag.Cli -- scan --sim`. Expected: the verdict line and the four detail lines above.
 - [ ] **Checkpoint.** No commit.
 

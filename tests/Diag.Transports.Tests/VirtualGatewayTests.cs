@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Diag.Protocols.Hsfz;
+using Diag.Protocols.Uds;
 using Diag.Simulator;
 
 namespace Diag.Transports.Tests;
@@ -76,6 +77,91 @@ public class VirtualGatewayTests
         Assert.Equal(new byte[] { 0x7F, 0x22, 0x78 }, second.UdsData.ToArray());
         Assert.Equal(new byte[] { 0x62, 0x12, 0x34, 0xAB }, answer.UdsData.ToArray());
         Assert.Equal(0x12, answer.Source);
+    }
+
+    private static VirtualCar CarWithFaults() => new(
+        FakeVin,
+        0x10,
+        new Dictionary<(byte Ecu, ushort Did), byte[]>(),
+        Dtcs: new Dictionary<byte, IReadOnlyList<DtcRecord>>
+        {
+            [0x12] =
+            [
+                new DtcRecord(0x12A4B1, DtcStatus.TestFailed | DtcStatus.Confirmed),
+                new DtcRecord(0x801C20, DtcStatus.Confirmed),
+            ],
+        },
+        SilentEcus: new HashSet<byte> { 0x40 });
+
+    private static async Task<byte[]> ReadDtcAnswerAsync(VirtualGateway gw, byte ecu, byte mask)
+    {
+        await using var raw = await RawHsfz.ConnectAsync(gw.TcpPort);
+        await raw.SendAsync(HsfzFrame.Diagnostic(0xF4, ecu, [0x19, 0x02, mask]));
+        var ack = await raw.ReadAsync();
+        Assert.Equal(HsfzControlWord.Ack, ack.Control);
+        var response = await raw.ReadAsync();
+        Assert.Equal(ecu, response.Source);
+        return response.UdsData.ToArray();
+    }
+
+    [Fact]
+    public async Task ReadDtcs_EcuWithTwoCodes_ReturnsBothRecords()
+    {
+        await using var gw = await VirtualGateway.StartAsync(CarWithFaults());
+
+        var answer = await ReadDtcAnswerAsync(gw, 0x12, 0xFF);
+
+        Assert.Equal(
+            new byte[] { 0x59, 0x02, 0xFF, 0x12, 0xA4, 0xB1, 0x09, 0x80, 0x1C, 0x20, 0x08 },
+            answer);
+    }
+
+    [Fact]
+    public async Task ReadDtcs_MaskFiltersRecords()
+    {
+        await using var gw = await VirtualGateway.StartAsync(CarWithFaults());
+
+        var answer = await ReadDtcAnswerAsync(gw, 0x12, 0x01);
+
+        Assert.Equal(new byte[] { 0x59, 0x02, 0xFF, 0x12, 0xA4, 0xB1, 0x09 }, answer);
+    }
+
+    [Fact]
+    public async Task ReadDtcs_KnownEcuWithoutDtcs_ReturnsEmptyList()
+    {
+        await using var gw = await VirtualGateway.StartAsync(CarWithFaults());
+
+        var answer = await ReadDtcAnswerAsync(gw, 0x10, 0xFF);
+
+        Assert.Equal(new byte[] { 0x59, 0x02, 0xFF }, answer);
+    }
+
+    [Fact]
+    public async Task SilentEcu_SendsAckButNoResponse()
+    {
+        await using var gw = await VirtualGateway.StartAsync(CarWithFaults());
+        await using var raw = await RawHsfz.ConnectAsync(gw.TcpPort);
+
+        await raw.SendAsync(HsfzFrame.Diagnostic(0xF4, 0x40, [0x19, 0x02, 0xFF]));
+        var ack = await raw.ReadAsync();
+
+        Assert.Equal(HsfzControlWord.Ack, ack.Control);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => raw.ReadAsync(TimeSpan.FromMilliseconds(300)));
+    }
+
+    [Fact]
+    public async Task ExistingCarWithoutDtcs_StillServesVin()
+    {
+        var plan01Car = new VirtualCar(FakeVin, 0x10, new Dictionary<(byte Ecu, ushort Did), byte[]>());
+        await using var gw = await VirtualGateway.StartAsync(plan01Car);
+        await using var raw = await RawHsfz.ConnectAsync(gw.TcpPort);
+
+        await raw.SendAsync(HsfzFrame.Diagnostic(0xF4, 0x10, [0x22, 0xF1, 0x90]));
+        await raw.ReadAsync(); // ack
+        var response = await raw.ReadAsync();
+
+        Assert.Equal(new byte[] { 0x62, 0xF1, 0x90 }, response.UdsData[..3].ToArray());
+        Assert.Equal(FakeVin, Encoding.ASCII.GetString(response.UdsData[3..].Span));
     }
 
     [Fact]

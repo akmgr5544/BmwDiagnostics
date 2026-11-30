@@ -1,0 +1,17 @@
+# Text matches mockup screen 04 "Problem detail" (docs/design/drivecheck.fig).
+module: "0x12"
+faults:
+  - code: "0x12A4B1"
+    severity: soon
+    title: { en: "Exhaust gas sensor reading too low" }
+    meaning:
+      en: "A sensor in the exhaust measures how much oxygen is left after burning fuel. The engine computer uses it to get the fuel mix right. The reading has been lower than expected for a while."
+    seriousness:
+      en: "You can keep driving, but book a check in the next few weeks. Left alone, it can raise fuel use and stop the car passing an emissions test."
+    causes:
+      - { en: "The sensor is old or dirty (most common after 100,000 km)" }
+      - { en: "A small leak in the exhaust before the sensor" }
+      - { en: "A damaged or loose sensor plug" }
+    advice:
+      en: "Clear the code and drive normally for a few days. If it comes back, show this page to a mechanic."
+    sources: ["made-up demo data, not real"]

@@ -14,6 +14,9 @@ namespace Diag.Simulator;
 public sealed class VirtualGateway : IAsyncDisposable
 {
     private const ushort VinDid = 0xF190;
+    private const byte ReadDataByIdentifier = 0x22;
+    private const byte ReadDtcInformation = 0x19;
+    private const byte ReportDtcByStatusMask = 0x02;
 
     private readonly VirtualCar _car;
     private readonly TcpListener _listener;
@@ -25,7 +28,13 @@ public sealed class VirtualGateway : IAsyncDisposable
     private VirtualGateway(VirtualCar car)
     {
         _car = car;
-        _knownEcus = [car.GatewayAddress, .. car.Dids.Keys.Select(k => k.Ecu)];
+        _knownEcus =
+        [
+            car.GatewayAddress,
+            .. car.Dids.Keys.Select(k => k.Ecu),
+            .. car.Dtcs?.Keys ?? Enumerable.Empty<byte>(),
+            .. car.SilentEcus ?? Enumerable.Empty<byte>(),
+        ];
         _listener = new TcpListener(IPAddress.Loopback, 0);
         _udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
     }
@@ -159,6 +168,12 @@ public sealed class VirtualGateway : IAsyncDisposable
         var echo = request.Payload[..Math.Min(request.Payload.Length, 5)];
         await WriteAsync(stream, new HsfzFrame(HsfzControlWord.Ack, echo));
 
+        var answer = Answer(ecu, uds);
+        if (answer is null)
+        {
+            return; // silent control unit: Ack, then nothing
+        }
+
         var sid = uds.Length > 0 ? uds[0] : (byte)0;
         if (SendAliveCheckBeforeResponse)
         {
@@ -170,16 +185,43 @@ public sealed class VirtualGateway : IAsyncDisposable
             await WriteAsync(stream, HsfzFrame.Diagnostic(ecu, tester, [0x7F, sid, 0x78]));
         }
 
-        await WriteAsync(stream, HsfzFrame.Diagnostic(ecu, tester, Answer(ecu, uds)));
+        await WriteAsync(stream, HsfzFrame.Diagnostic(ecu, tester, answer));
     }
 
-    private byte[] Answer(byte ecu, byte[] uds)
+    /// <summary>The UDS answer for a request, or null when the control unit is silent.</summary>
+    private byte[]? Answer(byte ecu, byte[] uds)
     {
-        if (uds.Length != 3 || uds[0] != 0x22)
+        if (_car.SilentEcus?.Contains(ecu) == true)
         {
-            return [0x7F, uds.Length > 0 ? uds[0] : (byte)0, 0x11];
+            return null;
         }
 
+        return uds switch
+        {
+            [ReadDataByIdentifier, _, _] => AnswerReadDid(ecu, uds),
+            [ReadDtcInformation, ReportDtcByStatusMask, var mask] => AnswerReadDtcs(ecu, mask),
+            _ => [0x7F, uds.Length > 0 ? uds[0] : (byte)0, 0x11],
+        };
+    }
+
+    private byte[] AnswerReadDtcs(byte ecu, byte mask)
+    {
+        byte[] answer = [0x59, ReportDtcByStatusMask, 0xFF];
+        if (_car.Dtcs?.TryGetValue(ecu, out var records) != true)
+        {
+            return answer;
+        }
+
+        foreach (var record in records!.Where(r => ((byte)r.Status & mask) != 0))
+        {
+            answer = [.. answer, (byte)(record.Code >> 16), (byte)(record.Code >> 8), (byte)record.Code, (byte)record.Status];
+        }
+
+        return answer;
+    }
+
+    private byte[] AnswerReadDid(byte ecu, byte[] uds)
+    {
         var did = (ushort)((uds[1] << 8) | uds[2]);
         byte[]? data = null;
         if (ecu == _car.GatewayAddress && did == VinDid)

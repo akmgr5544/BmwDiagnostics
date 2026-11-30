@@ -26,9 +26,12 @@ internal sealed class RawHsfz : IAsyncDisposable
 
     public Task SendAsync(HsfzFrame frame) => _stream.WriteAsync(frame.Encode()).AsTask();
 
-    public async Task<HsfzFrame> ReadAsync()
+    public Task<HsfzFrame> ReadAsync() => ReadAsync(TimeSpan.FromSeconds(3));
+
+    /// <summary>Reads the next frame; throws <see cref="OperationCanceledException"/> if none arrives in time.</summary>
+    public async Task<HsfzFrame> ReadAsync(TimeSpan timeout)
     {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        using var cts = new CancellationTokenSource(timeout);
         var chunk = new byte[4096];
         while (true)
         {

@@ -1,0 +1,7 @@
+modules:
+  - address: "0x10"
+    name: { en: "Gateway" }
+    optional: false
+    sources:
+      - "https://quantexlab.com/en/develop/elm327_hsfz.html (Quantex HSFZ notes: HSFZ framing and control-unit addressing)"
+      - "https://scapy.readthedocs.io/en/stable/api/scapy.contrib.automotive.bmw.hsfz.html (Scapy HSFZ module docs)"

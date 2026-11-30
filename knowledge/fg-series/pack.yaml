@@ -1,0 +1,8 @@
+# Knowledge pack for F- and G-series cars on an ENET cable.
+# Clean-room: only lawful, sourced facts, restated in our own words (spec §3). No ISTA/SGBD data.
+# Fault entries are added in plan 05 from what the owner's cars actually report.
+schema: 1
+id: fg-series
+version: 0.1.0
+title: { en: "F and G series" }
+demo: false

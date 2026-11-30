@@ -1,0 +1,14 @@
+modules:
+  - address: "0x10"
+    name: { en: "Gateway" }
+    sources: ["made-up demo data, not real"]
+  - address: "0x12"
+    name: { en: "Engine computer" }
+    sources: ["made-up demo data, not real"]
+  - address: "0x40"
+    name: { en: "Body computer" }
+    sources: ["made-up demo data, not real"]
+  - address: "0x63"
+    name: { en: "Rear-seat entertainment" }
+    optional: true
+    sources: ["made-up demo data, not real"]

@@ -1,20 +1,29 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\Diag.Transports\Diag.Transports.csproj" />
-    <ProjectReference Include="..\Diag.Simulator\Diag.Simulator.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="2.0.0" />
-  </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>diag</AssemblyName>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diag.Transports\Diag.Transports.csproj" />
+    <ProjectReference Include="..\Diag.Simulator\Diag.Simulator.csproj" />
+    <ProjectReference Include="..\Diag.Knowledge\Diag.Knowledge.csproj" />
+    <ProjectReference Include="..\Diag.Services\Diag.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shipped knowledge packs, next to the executable as knowledge/** (default pack location for `scan`). -->
+    <None Include="..\..\knowledge\**\*" LinkBase="knowledge" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Diag.Cli.Tests" />
+  </ItemGroup>
 
 </Project>

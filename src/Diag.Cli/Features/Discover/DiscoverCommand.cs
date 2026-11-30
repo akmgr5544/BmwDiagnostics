@@ -1,14 +1,15 @@
 using System.CommandLine;
 using System.Globalization;
 using System.Net;
+using Diag.Cli.Shared;
 using Diag.Protocols.Hsfz;
 using Diag.Transports.Enet;
 
-namespace Diag.Cli.Commands;
+namespace Diag.Cli.Features.Discover;
 
-internal static class DiscoverCommand
+internal sealed class DiscoverCommand(CliConsole console)
 {
-    public static Command Create(TextWriter output, TextWriter error)
+    public Command Build()
     {
         var timeout = new Option<double>("--timeout")
         {
@@ -56,13 +57,13 @@ internal static class DiscoverCommand
 
             if (found.Count == 0)
             {
-                await error.WriteLineAsync(Program.NoCarMessage);
+                await console.Error.WriteLineAsync(Program.NoCarMessage);
                 return Program.ExitNoCar;
             }
 
             foreach (var car in found)
             {
-                await output.WriteLineAsync(
+                await console.Out.WriteLineAsync(
                     $"Found car VIN {car.Vin} at {car.Address} (gateway 0x{car.GatewayAddress:X2})");
             }
 

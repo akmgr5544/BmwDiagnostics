@@ -49,12 +49,13 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
         await transport.SendAsync(testerAddress, target, request, ct);
 
         var deadline = DateTime.UtcNow + p2;
+        var sawPending = false;
         while (true)
         {
             var remaining = deadline - DateTime.UtcNow;
             if (remaining <= TimeSpan.Zero)
             {
-                throw Timeout(target);
+                throw Timeout(target, sawPending);
             }
 
             using var window = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -66,7 +67,7 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                throw Timeout(target);
+                throw Timeout(target, sawPending);
             }
 
             var data = message.Data.Span;
@@ -79,6 +80,7 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
             {
                 if (data[2] == ResponsePending)
                 {
+                    sawPending = true;
                     deadline = DateTime.UtcNow + P2Star;
                     continue;
                 }
@@ -93,7 +95,9 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
         }
     }
 
-    private static TimeoutException Timeout(byte target) => new($"The car did not answer in time (target 0x{target:X2}).");
+    private static TimeoutException Timeout(byte target, bool sawPending) => sawPending
+        ? new UdsResponsePendingTimeoutException(target)
+        : new TimeoutException($"The car did not answer in time (target 0x{target:X2}).");
 
     public async Task<byte[]> ReadDataByIdentifierAsync(byte target, ushort did, CancellationToken ct)
     {

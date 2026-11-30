@@ -30,17 +30,24 @@ public sealed class HealthCheckService(UdsClient client, KnowledgePack pack, Tim
         var total = pack.Modules.Count + probes.Count;
         var done = 0;
         var results = new List<ModuleResult>(total);
+        var silent = new List<byte>();
 
         foreach (var module in pack.Modules)
         {
-            results.Add(await ReadAsync(module.Address, module, firstResponseTimeout: null, ct));
+            results.Add((await ReadAsync(module.Address, module, firstResponseTimeout: null, ct)).Result);
             progress?.Report(new HealthCheckProgress(++done, total, module.Address));
         }
 
         foreach (var address in probes)
         {
-            var result = await ReadAsync(address, module: null, options.ProbeTimeout, ct);
-            if (result.Status is not (ModuleStatus.NoReply or ModuleStatus.NotPresent))
+            // Not present: left out. Silent without ever starting to answer: listed as asleep-or-not-fitted.
+            // Anything else proved a unit exists (including "response pending" then silence) and stays in the report.
+            var (result, startedAnswering) = await ReadAsync(address, module: null, options.ProbeTimeout, ct);
+            if (result.Status == ModuleStatus.NoReply && !startedAnswering)
+            {
+                silent.Add(address);
+            }
+            else if (result.Status != ModuleStatus.NotPresent)
             {
                 results.Add(result);
             }
@@ -48,7 +55,14 @@ public sealed class HealthCheckService(UdsClient client, KnowledgePack pack, Tim
             progress?.Report(new HealthCheckProgress(++done, total, address));
         }
 
-        return new HealthReport(startedAt, _time.GetElapsedTime(started), [.. results.OrderBy(r => r.Address)]);
+        return new HealthReport(
+            startedAt,
+            _time.GetElapsedTime(started),
+            [.. results.OrderBy(r => r.Address)],
+            CheckedEveryAddress: options.ProbeAllAddresses)
+        {
+            SilentAddresses = silent,
+        };
     }
 
     /// <summary>Every ECU address the pack doesn't name, except the functional address.</summary>
@@ -67,7 +81,8 @@ public sealed class HealthCheckService(UdsClient client, KnowledgePack pack, Tim
         return addresses;
     }
 
-    private async Task<ModuleResult> ReadAsync(byte address, KnownModule? module, TimeSpan? firstResponseTimeout, CancellationToken ct)
+    /// <summary>Reads one unit. <c>StartedAnswering</c> is true when it sent "response pending" before going silent.</summary>
+    private async Task<(ModuleResult Result, bool StartedAnswering)> ReadAsync(byte address, KnownModule? module, TimeSpan? firstResponseTimeout, CancellationToken ct)
     {
         try
         {
@@ -83,6 +98,10 @@ public sealed class HealthCheckService(UdsClient client, KnowledgePack pack, Tim
             FoundFault[] faults = [.. dtcs.Select(dtc => new FoundFault(dtc, pack.FindFault(address, dtc.Code)))];
             return Result(ModuleStatus.HasFaults, faults);
         }
+        catch (UdsResponsePendingTimeoutException ex)
+        {
+            return (Result(ModuleStatus.NoReply, detail: ex.Message).Result, true);
+        }
         catch (TimeoutException)
         {
             return Result(ModuleStatus.NoReply);
@@ -96,7 +115,8 @@ public sealed class HealthCheckService(UdsClient client, KnowledgePack pack, Tim
             return Result(ModuleStatus.CouldNotRead, detail: ex.Message);
         }
 
-        ModuleResult Result(ModuleStatus status, IReadOnlyList<FoundFault>? faults = null, string? detail = null) =>
-            new(address, module, status, faults ?? [], detail);
+        (ModuleResult Result, bool StartedAnswering) Result(
+            ModuleStatus status, IReadOnlyList<FoundFault>? faults = null, string? detail = null) =>
+            (new ModuleResult(address, module, status, faults ?? [], detail), false);
     }
 }

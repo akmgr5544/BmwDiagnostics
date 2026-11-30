@@ -237,6 +237,56 @@ public class HealthCheckServiceTests
     }
 
     [Fact]
+    public async Task CheckedEveryAddress_IsTrueOnlyWhenProbing()
+    {
+        var transport = new ScriptedTransport(EmptyFaultList);
+        var service = new HealthCheckService(new UdsClient(transport), WithModules(Module(0x10, "Gateway")));
+
+        var packOnly = await service.RunAsync(new HealthCheckOptions(), null, Ct());
+        var probed = await service.RunAsync(new HealthCheckOptions(ProbeAllAddresses: true), null, Ct());
+
+        Assert.False(packOnly.CheckedEveryAddress);
+        Assert.True(probed.CheckedEveryAddress);
+    }
+
+    [Fact]
+    public async Task ProbeAll_UnitSaysPendingThenGoesSilent_StaysInReport_VerdictIncomplete()
+    {
+        // 0x30 answers "response pending" and then nothing; every other probed address stays silent.
+        var transport = new ScriptedTransport((target, request) => target switch
+        {
+            0x10 => EmptyFaultList(target, request),
+            0x30 => [0x7F, 0x19, 0x78],
+            _ => null,
+        });
+        var client = new UdsClient(transport) { P2Star = TimeSpan.FromMilliseconds(200) };
+        var service = new HealthCheckService(client, WithModules(Module(0x10, "Gateway")));
+        var options = new HealthCheckOptions(ProbeAllAddresses: true) { ProbeTimeout = TimeSpan.FromMilliseconds(5) };
+
+        var report = await service.RunAsync(options, null, Ct());
+
+        var unit = Assert.Single(report.Modules, m => m.Address == 0x30);
+        Assert.Equal(ModuleStatus.NoReply, unit.Status);
+        Assert.False(report.IsComplete);
+        Assert.Equal(Verdict.Incomplete, report.Verdict);
+        Assert.DoesNotContain((byte)0x30, report.SilentAddresses);
+    }
+
+    [Fact]
+    public async Task ProbeAll_AcknowledgedButSilentAddress_IsListed_NotCountedAgainstCompleteness()
+    {
+        // On the F36 some unfitted addresses (and sleeping units) are acknowledged by the gateway and then stay silent.
+        var options = new HealthCheckOptions(ProbeAllAddresses: true) { ProbeTimeout = TimeSpan.FromMilliseconds(100) };
+
+        var report = await ScanSimulatedAsync(Car(silent: 0x44), WithModules(Module(0x10, "Gateway")), options);
+
+        Assert.Equal(new byte[] { 0x44 }, report.SilentAddresses);
+        Assert.DoesNotContain(report.Modules, m => m.Address == 0x44);
+        Assert.True(report.IsComplete);
+        Assert.Equal(Verdict.AllClear, report.Verdict);
+    }
+
+    [Fact]
     public void ProbeTimeout_DefaultsToOneSecond()
     {
         // A real F36 took up to 990 ms to answer 19 02 (405 ms with mask 0x0D); 250 ms dropped working units.

@@ -21,8 +21,10 @@ public static partial class KnowledgePackLoader
     private const string FaultsDirectoryName = "faults";
     private const int SupportedSchema = 1;
 
+    // Duplicate-key checking: otherwise a repeated key silently wins ("severity: stop" then "severity: info" loads as Info).
     private static readonly IDeserializer Deserializer = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)
+        .WithDuplicateKeyChecking()
         .Build();
 
     private static readonly Dictionary<string, Severity> Severities = new(StringComparer.Ordinal)
@@ -78,8 +80,14 @@ public static partial class KnowledgePackLoader
     {
         var modules = new Dictionary<byte, KnownModule>();
         var file = Read<ModulesFile>(directory, ModulesFileName, problems);
-        foreach (var entry in file?.Modules ?? [])
+        foreach (var (entry, number) in (file?.Modules ?? []).Select((e, i) => (e, i + 1)))
         {
+            if (entry is null)
+            {
+                problems.Add($"{ModulesFileName}: entry {number} is empty");
+                continue;
+            }
+
             if (!TryParseHex(entry.Address, 2, out var parsed))
             {
                 problems.Add($"{ModulesFileName}: bad address \"{entry.Address}\" (expected 0x followed by 2 hex digits)");
@@ -132,8 +140,14 @@ public static partial class KnowledgePackLoader
                 problems.Add($"{fileName}: module 0x{module:X2} is not listed in {ModulesFileName}");
             }
 
-            foreach (var entry in file.Faults ?? [])
+            foreach (var (entry, number) in (file.Faults ?? []).Select((e, i) => (e, i + 1)))
             {
+                if (entry is null)
+                {
+                    problems.Add($"{fileName}: entry {number} is empty");
+                    continue;
+                }
+
                 if (ReadFault(entry, module, fileName, foundIn, problems) is { } fault)
                 {
                     faults.Add(fault);
@@ -231,6 +245,12 @@ public static partial class KnowledgePackLoader
             return $"unknown key \"{unknownKey.Groups[1].Value}\"";
         }
 
+        var duplicateKey = DuplicateKeyPattern().Match(message);
+        if (duplicateKey.Success)
+        {
+            return $"duplicate key \"{duplicateKey.Groups[1].Value}\"";
+        }
+
         return PositionPrefixPattern().Replace(message, string.Empty);
     }
 
@@ -280,6 +300,9 @@ public static partial class KnowledgePackLoader
 
     [GeneratedRegex("Property '([^']+)' not found on type")]
     private static partial Regex UnknownKeyPattern();
+
+    [GeneratedRegex(@"Encountered duplicate key (\S+)")]
+    private static partial Regex DuplicateKeyPattern();
 
     [GeneratedRegex(@"^\(Line: \d+, Col: \d+, Idx: \d+\) - \(Line: \d+, Col: \d+, Idx: \d+\): ")]
     private static partial Regex PositionPrefixPattern();

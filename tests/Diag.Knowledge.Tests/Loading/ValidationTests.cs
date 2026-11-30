@@ -164,4 +164,30 @@ public class ValidationTests
         AssertProblem(problems, "pack.yaml", "version");
         AssertProblem(problems, "modules.yaml, module 0x40", "source");
     }
+
+    [Fact]
+    public void DuplicateKeyInEntry_IsReported()
+    {
+        // Without this check the second key silently wins: "stop" then "info" loaded as Info.
+        var faults = EngineFaults.Replace("severity: soon", "severity: stop\n    severity: info");
+        var directory = Write(MinimalPack, MinimalModules, ("0x12.yaml", faults));
+
+        AssertProblem(Problems(directory), "faults/0x12.yaml: line ", "duplicate key \"severity\"");
+    }
+
+    [Fact]
+    public void EmptyModuleEntry_IsReported_NotNullReference()
+    {
+        var directory = Write(MinimalPack, MinimalModules + "\n  -\n");
+
+        AssertProblem(Problems(directory), "modules.yaml", "entry 4 is empty");
+    }
+
+    [Fact]
+    public void EmptyFaultEntry_IsReported_NotNullReference()
+    {
+        var directory = Write(MinimalPack, MinimalModules, ("0x12.yaml", EngineFaults + "\n  -\n"));
+
+        AssertProblem(Problems(directory), "faults/0x12.yaml", "entry 2 is empty");
+    }
 }

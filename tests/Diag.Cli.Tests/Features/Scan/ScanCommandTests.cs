@@ -44,8 +44,21 @@ public class ScanCommandTests
         var (exit, output, _) = await Run("scan", "--sim", "--probe-all", "--pack", ShippedPack("fg-series"));
 
         Assert.Equal(0, exit);
-        Assert.Contains("Checked 3 control units in ", output); // 0x10, 0x12, 0x40; silent 0x63 is left out when probed
+        Assert.Contains("Checked 3 control units in ", output); // 0x10, 0x12, 0x40; silent 0x63 is listed separately
         Assert.Contains("Verdict: Some problems aren't described yet, so we can't say how serious they are. Have them checked.", output);
         Assert.Contains("  [unknown] Control unit 0x12 · 12A4B1 · Not yet described (active)", output);
+        Assert.Contains("  [no reply] 1 other address was acknowledged by the gateway but didn't answer (asleep or not fitted): 0x63", output);
+    }
+
+    [Fact]
+    public async Task Scan_RealPackWithoutProbe_IsNotAllClear_AndSaysHowToCheckEverything()
+    {
+        // The simulated car has a "soon" fault on 0x12, but fg-series names only the gateway (0x10). Without
+        // --probe-all only the gateway is read, so the scan must not say "No problems found".
+        var (exit, output, _) = await Run("scan", "--sim", "--pack", ShippedPack("fg-series"));
+
+        Assert.Equal(0, exit);
+        Assert.DoesNotContain("No problems found.", output);
+        Assert.Contains("Verdict: No problems found in the 1 control unit checked, but the rest of the car wasn't checked. Run 'diag scan --probe-all' to check every unit.", output);
     }
 }

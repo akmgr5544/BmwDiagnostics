@@ -115,4 +115,28 @@ public class UdsClientTests
 
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(1), $"took {stopwatch.Elapsed}");
     }
+
+    [Fact]
+    public async Task ResponsePendingThenSilence_ThrowsPendingTimeout()
+    {
+        // The unit proved it exists ("response pending"), then never answered: callers must be able to tell this
+        // apart from an address that never answered at all.
+        var transport = new FakeTransport();
+        transport.OnNextRequest(Reply(0x30, 0x7F, 0x19, 0x78));
+        var client = new UdsClient(transport) { P2 = TimeSpan.FromMilliseconds(100), P2Star = TimeSpan.FromMilliseconds(150) };
+
+        var ex = await Assert.ThrowsAsync<UdsResponsePendingTimeoutException>(() => client.ReadDtcsAsync(0x30, Ct()));
+
+        Assert.IsAssignableFrom<TimeoutException>(ex);
+    }
+
+    [Fact]
+    public async Task NoAnswerAtAll_ThrowsPlainTimeout()
+    {
+        var client = new UdsClient(new FakeTransport()) { P2 = TimeSpan.FromMilliseconds(100) };
+
+        var ex = await Assert.ThrowsAsync<TimeoutException>(() => client.ReadDtcsAsync(0x30, Ct()));
+
+        Assert.IsNotType<UdsResponsePendingTimeoutException>(ex);
+    }
 }

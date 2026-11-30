@@ -15,7 +15,7 @@ Clearing codes, the safety guard and the session log are plan 03. Nothing in thi
 
 **Tech Stack:** .NET 10, C# latest, xUnit 2.9.3 (same as plan 01), System.CommandLine 2.0.0 (already used), **YamlDotNet 16.3.0** (MIT) for the pack files.
 
-**Spec:** `docs/superpowers/specs/2026-11-21-bmw-diagnostics-mvp-design.md`: §3 (lawful knowledge sources), §5 (knowledge model, severities, layering, simulator), §6a (languages), anti-goals in §2. Background: `docs/research/bmw-diagnostic-tools.md` §1 (address ranges: ECUs `0x10–0xEF`, `0xDF` functional).
+**Spec:** `docs/superpowers/specs/2026-11-21-bmw-diagnostics-mvp-design.md`: §3 (lawful knowledge sources), §5 (knowledge model, severities, layering, simulator), §6a (languages), anti-goals in §2. Background: `docs/research/bmw-diagnostic-tools.md` §1 (address ranges: ECUs `0x10–0xEF`, `0xDF` functional; corrected on the F36 to `0x01–0xEF`).
 
 **Plan series:** 01 ENET foundation → **02 knowledge packs and fault codes (this plan)** → 03 safety guard, clean clear and service functions → 04a screen mockups (done, approved 2026-11-21) → 04 Avalonia app → 05 content pass on G30/F36.
 

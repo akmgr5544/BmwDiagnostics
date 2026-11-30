@@ -78,13 +78,17 @@ public class EnetTransportWireTests
     [Fact]
     public async Task ConnectionResetByCar_ThrowsHsfzConnectionLost()
     {
-        var (transport, server) = await ConnectToScript((_, client) =>
+        // Reset only after the client has finished connecting: resetting straight after accept could reach the client
+        // while its ConnectAsync was still running, so under load it failed with "Could not connect" instead.
+        var clientConnected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var (transport, server) = await ConnectToScript(async (_, client) =>
         {
+            await clientConnected.Task;
             client.Client.LingerState = new LingerOption(true, 0);
             client.Client.Close();
-            return Task.CompletedTask;
         });
         await using var _ = transport;
+        clientConnected.SetResult();
         await server;
 
         var ex = await Assert.ThrowsAsync<HsfzException>(async () =>

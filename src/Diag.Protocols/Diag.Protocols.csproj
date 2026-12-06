@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Diag.Services" />
+    <InternalsVisibleTo Include="Diag.Protocols.Tests" />
+  </ItemGroup>
+
 </Project>

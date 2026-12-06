@@ -11,6 +11,15 @@ internal static class CliRunner
         return (exit, output.ToString(), error.ToString());
     }
 
+    /// <summary>Runs the CLI with <paramref name="input"/> as what the owner types at its questions.</summary>
+    public static async Task<(int Exit, string Out, string Err)> RunWithInput(string input, params string[] args)
+    {
+        var output = new StringWriter();
+        var error = new StringWriter();
+        var exit = await Program.RunAsync(args, new StringReader(input), output, error);
+        return (exit, output.ToString(), error.ToString());
+    }
+
     /// <summary>The packs shipped next to the CLI, copied to the test output as knowledge/**.</summary>
     public static string ShippedPack(string id) => Path.Combine(AppContext.BaseDirectory, "knowledge", id);
 

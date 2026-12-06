@@ -4,12 +4,14 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Diag.Protocols.Hsfz;
+using Diag.Protocols.Uds;
 
 namespace Diag.Simulator;
 
 /// <summary>
 /// A simulated car gateway on loopback: answers HSFZ vehicle-identification requests over UDP and
-/// UDS ReadDataByIdentifier (0x22) requests over HSFZ/TCP, like an F/G-series car on an ENET cable.
+/// UDS ReadDataByIdentifier (0x22), ReadDTCInformation (0x19) and ClearDiagnosticInformation (0x14) requests over
+/// HSFZ/TCP, like an F/G-series car on an ENET cable.
 /// </summary>
 public sealed class VirtualGateway : IAsyncDisposable
 {
@@ -17,6 +19,8 @@ public sealed class VirtualGateway : IAsyncDisposable
     private const byte ReadDataByIdentifier = 0x22;
     private const byte ReadDtcInformation = 0x19;
     private const byte ReportDtcByStatusMask = 0x02;
+    private const byte ClearDiagnosticInformation = 0x14;
+    private const byte Busy = 0x21;
 
     private readonly VirtualCar _car;
     private readonly TcpListener _listener;
@@ -24,6 +28,11 @@ public sealed class VirtualGateway : IAsyncDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly List<Task> _loops = [];
     private readonly HashSet<byte> _knownEcus;
+    private readonly object _state = new();
+    private readonly Dictionary<byte, List<DtcRecord>> _dtcs;
+    private readonly List<byte> _clearedUnits = [];
+    private readonly HashSet<byte> _silentNow = [];
+    private readonly Dictionary<byte, int> _busyLeft;
 
     private VirtualGateway(VirtualCar car)
     {
@@ -35,6 +44,9 @@ public sealed class VirtualGateway : IAsyncDisposable
             .. car.Dtcs?.Keys ?? Enumerable.Empty<byte>(),
             .. car.SilentEcus ?? Enumerable.Empty<byte>(),
         ];
+        _dtcs = (car.Dtcs ?? new Dictionary<byte, IReadOnlyList<DtcRecord>>())
+            .ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
+        _busyLeft = car.BusyBeforeAnswer?.ToDictionary(pair => pair.Key, pair => pair.Value) ?? [];
         _listener = new TcpListener(IPAddress.Loopback, 0);
         _udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
     }
@@ -42,6 +54,18 @@ public sealed class VirtualGateway : IAsyncDisposable
     public int TcpPort => ((IPEndPoint)_listener.LocalEndpoint).Port;
 
     public int UdpPort => ((IPEndPoint)_udp.Client.LocalEndPoint!).Port;
+
+    /// <summary>The units that accepted a clear (<c>14</c>), in order. A unit that refused is not listed.</summary>
+    public IReadOnlyList<byte> ClearedUnits
+    {
+        get
+        {
+            lock (_state)
+            {
+                return [.. _clearedUnits];
+            }
+        }
+    }
 
     /// <summary>When true, an HSFZ alive-check frame is sent before every diagnostic answer.</summary>
     public bool SendAliveCheckBeforeResponse { get; set; }
@@ -196,10 +220,25 @@ public sealed class VirtualGateway : IAsyncDisposable
             return null;
         }
 
+        lock (_state)
+        {
+            if (_silentNow.Contains(ecu))
+            {
+                return null;
+            }
+
+            if (_busyLeft.TryGetValue(ecu, out var busyLeft) && busyLeft > 0)
+            {
+                _busyLeft[ecu] = busyLeft - 1;
+                return [0x7F, uds.Length > 0 ? uds[0] : (byte)0, Busy];
+            }
+        }
+
         return uds switch
         {
             [ReadDataByIdentifier, _, _] => AnswerReadDid(ecu, uds),
             [ReadDtcInformation, ReportDtcByStatusMask, var mask] => AnswerReadDtcs(ecu, mask),
+            [ClearDiagnosticInformation, 0xFF, 0xFF, 0xFF] => AnswerClear(ecu),
             _ => [0x7F, uds.Length > 0 ? uds[0] : (byte)0, 0x11],
         };
     }
@@ -207,17 +246,44 @@ public sealed class VirtualGateway : IAsyncDisposable
     private byte[] AnswerReadDtcs(byte ecu, byte mask)
     {
         byte[] answer = [0x59, ReportDtcByStatusMask, 0xFF];
-        if (_car.Dtcs?.TryGetValue(ecu, out var records) != true)
+        DtcRecord[] records;
+        lock (_state)
         {
-            return answer;
+            if (!_dtcs.TryGetValue(ecu, out var stored))
+            {
+                return answer;
+            }
+
+            records = [.. stored];
         }
 
-        foreach (var record in records!.Where(r => ((byte)r.Status & mask) != 0))
+        foreach (var record in records.Where(r => ((byte)r.Status & mask) != 0))
         {
             answer = [.. answer, (byte)(record.Code >> 16), (byte)(record.Code >> 8), (byte)record.Code, (byte)record.Status];
         }
 
         return answer;
+    }
+
+    /// <summary>Clears a unit's stored faults, then adds back the codes the scenario says return at once.</summary>
+    private byte[] AnswerClear(byte ecu)
+    {
+        if (_car.ClearRefusals?.TryGetValue(ecu, out var refusal) == true)
+        {
+            return [0x7F, ClearDiagnosticInformation, refusal];
+        }
+
+        lock (_state)
+        {
+            _dtcs[ecu] = _car.ReraisedAfterClear?.TryGetValue(ecu, out var reraised) == true ? [.. reraised] : [];
+            _clearedUnits.Add(ecu);
+            if (_car.SilentAfterClear?.Contains(ecu) == true)
+            {
+                _silentNow.Add(ecu);
+            }
+        }
+
+        return [0x54];
     }
 
     private byte[] AnswerReadDid(byte ecu, byte[] uds)

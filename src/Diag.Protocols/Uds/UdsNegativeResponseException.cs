@@ -13,6 +13,7 @@ public class UdsNegativeResponseException(byte serviceId, byte responseCode)
         0x11 => "service not supported",
         0x12 => "sub-function not supported",
         0x13 => "incorrect message length or format",
+        0x21 => "busy, try again",
         0x22 => "conditions not correct",
         0x31 => "request out of range",
         0x33 => "security access denied",

@@ -1,7 +1,5 @@
 using System.CommandLine;
 using Diag.Cli.Shared;
-using Diag.Knowledge.Exceptions;
-using Diag.Knowledge.Model;
 using Diag.Services.HealthCheck;
 
 namespace Diag.Cli.Features.Scan;
@@ -10,12 +8,10 @@ namespace Diag.Cli.Features.Scan;
 internal sealed class ScanCommand(
     CliConsole console,
     CarConnector connector,
-    IKnowledgePackSource packs,
+    PackLoading packLoading,
     IHealthCheckFactory healthChecks,
     ScanReportWriter reportWriter)
 {
-    public const string DemoPackRefusedMessage = "The demo pack contains made-up data and can't be used with a real car.";
-
     public Command Build()
     {
         var connection = new ConnectionOptions();
@@ -29,25 +25,10 @@ internal sealed class ScanCommand(
             var simulated = parse.GetValue(connection.Sim);
 
             // The pack is checked before connecting, so a bad or demo pack never touches a real car.
-            KnowledgePack pack;
-            try
+            var (pack, packExit) = await packLoading.TryLoadAsync(parse.GetValue(packOption), simulated);
+            if (pack is null)
             {
-                pack = packs.Load(parse.GetValue(packOption) ?? packs.DefaultDirectory(simulated));
-            }
-            catch (KnowledgePackException ex)
-            {
-                foreach (var problem in ex.Problems)
-                {
-                    await console.Error.WriteLineAsync(problem);
-                }
-
-                return Program.ExitPackError;
-            }
-
-            if (pack.IsDemo && !simulated)
-            {
-                await console.Error.WriteLineAsync(DemoPackRefusedMessage);
-                return Program.ExitPackError;
+                return packExit;
             }
 
             try

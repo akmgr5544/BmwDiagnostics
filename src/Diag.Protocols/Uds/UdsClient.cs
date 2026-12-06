@@ -8,6 +8,8 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
 {
     private const byte NegativeResponse = 0x7F;
     private const byte ResponsePending = 0x78;
+    private const byte BusyRepeatRequest = 0x21;
+    private const byte ClearDiagnosticInformation = 0x14;
     private const byte ReadDataByIdentifier = 0x22;
     private const byte ReadDtcInformation = 0x19;
     private const byte ReportDtcByStatusMask = 0x02;
@@ -28,8 +30,27 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
     /// <summary>Time to wait after the control unit says "response pending".</summary>
     public TimeSpan P2Star { get; set; } = TimeSpan.FromSeconds(5);
 
-    public Task<UdsResponse> SendAsync(byte target, ReadOnlyMemory<byte> request, CancellationToken ct) =>
-        SendAsync(target, request, ReadOnlyMemory<byte>.Empty, P2, ct);
+    /// <summary>How many times a request is repeated when the unit says "busy, repeat the request" (<c>7F sid 21</c>).</summary>
+    public int BusyRetries { get; set; } = 3;
+
+    /// <summary>Wait before repeating a request the unit called busy.</summary>
+    public TimeSpan BusyRetryDelay { get; set; } = TimeSpan.FromMilliseconds(200);
+
+    /// <summary>
+    /// How many "response pending" answers one request may collect before giving up, so a stuck unit can't hang a
+    /// request (and, for a write, the whole action) forever.
+    /// </summary>
+    public int MaxResponsePending { get; set; } = 50;
+
+    /// <summary>
+    /// Clears the stored fault codes of one unit: ClearDiagnosticInformation (0x14) for all groups of DTCs.
+    /// Internal: a write, reached only through the safety gate in <c>Diag.Services</c>.
+    /// </summary>
+    internal async Task ClearDiagnosticInformationAsync(byte target, CancellationToken ct)
+    {
+        byte[] request = [ClearDiagnosticInformation, 0xFF, 0xFF, 0xFF];
+        await SendAsync(target, request, ReadOnlyMemory<byte>.Empty, P2, ct);
+    }
 
     /// <summary>
     /// Sends a request and waits for its answer. A positive answer only counts when the bytes after the response
@@ -38,6 +59,22 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
     /// "response pending".
     /// </summary>
     private async Task<UdsResponse> SendAsync(
+        byte target, ReadOnlyMemory<byte> request, ReadOnlyMemory<byte> echo, TimeSpan p2, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await SendOnceAsync(target, request, echo, p2, ct);
+            }
+            catch (UdsNegativeResponseException ex) when (ex.ResponseCode == BusyRepeatRequest && attempt < BusyRetries)
+            {
+                await Task.Delay(BusyRetryDelay, ct);
+            }
+        }
+    }
+
+    private async Task<UdsResponse> SendOnceAsync(
         byte target, ReadOnlyMemory<byte> request, ReadOnlyMemory<byte> echo, TimeSpan p2, CancellationToken ct)
     {
         if (request.IsEmpty)
@@ -50,6 +87,7 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
 
         var deadline = DateTime.UtcNow + p2;
         var sawPending = false;
+        var pendingCount = 0;
         while (true)
         {
             var remaining = deadline - DateTime.UtcNow;
@@ -80,6 +118,11 @@ public sealed class UdsClient(IDiagTransport transport, byte testerAddress = 0xF
             {
                 if (data[2] == ResponsePending)
                 {
+                    if (++pendingCount > MaxResponsePending)
+                    {
+                        throw new UdsResponsePendingTimeoutException(target);
+                    }
+
                     sawPending = true;
                     deadline = DateTime.UtcNow + P2Star;
                     continue;

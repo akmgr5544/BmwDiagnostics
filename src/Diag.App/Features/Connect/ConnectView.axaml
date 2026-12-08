@@ -1,0 +1,170 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Diag.App.Resources"
+             xmlns:theme="using:Diag.App.Theme"
+             xmlns:vm="using:Diag.App.Features.Connect"
+             x:Class="Diag.App.Features.Connect.ConnectView"
+             x:DataType="vm:ConnectViewModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="40,40,40,32" Spacing="{DynamicResource Space.5}">
+
+      <StackPanel Spacing="{DynamicResource Space.1}">
+        <TextBlock Text="{res:Text Connect.Eyebrow}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" />
+        <TextBlock Text="{res:Text Connect.Title}" FontSize="30" FontWeight="Bold" />
+        <TextBlock Text="{res:Text Connect.Intro}" FontSize="15" Foreground="{DynamicResource Brush.Muted}" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,336" ColumnSpacing="{DynamicResource Space.5}">
+
+        <!-- The three steps -->
+        <Border Grid.Column="0" Classes="card" Padding="0" VerticalAlignment="Top">
+          <StackPanel>
+
+            <Grid ColumnDefinitions="Auto,*" Margin="24" ColumnSpacing="{DynamicResource Space.4}">
+              <Border Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top"
+                      Background="{DynamicResource Brush.Border}">
+                <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Medium" IsVisible="{Binding !CableDetected}" />
+              </Border>
+              <Border Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top"
+                      Background="{DynamicResource Brush.OkSoft}" IsVisible="{Binding CableDetected}">
+                <theme:Icon Key="Check" Size="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Foreground="{DynamicResource Brush.Ok}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.1}">
+                <TextBlock Text="{res:Text Connect.Step1.Title}" FontSize="18" FontWeight="Medium" />
+                <TextBlock Text="{res:Text Connect.Step1.Body}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                <TextBlock Text="{Binding AdapterText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Ok}"
+                           IsVisible="{Binding CableDetected}" />
+                <TextBlock Text="{Binding AdapterText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Warn}"
+                           IsVisible="{Binding !CableDetected}" />
+              </StackPanel>
+            </Grid>
+
+            <Border Height="1" Background="{DynamicResource Brush.Border}" />
+
+            <Grid ColumnDefinitions="Auto,*" Margin="24" ColumnSpacing="{DynamicResource Space.4}">
+              <Border Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top" Background="{DynamicResource Brush.Border}">
+                <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Medium" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.1}">
+                <TextBlock Text="{res:Text Connect.Step2.Title}" FontSize="18" FontWeight="Medium" />
+                <TextBlock Text="{res:Text Connect.Step2.Body}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+              </StackPanel>
+            </Grid>
+
+            <Border Height="1" Background="{DynamicResource Brush.Border}" />
+
+            <Grid ColumnDefinitions="Auto,*" Margin="24" ColumnSpacing="{DynamicResource Space.4}">
+              <Border Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top" Background="{DynamicResource Brush.AccentFill}">
+                <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Medium"
+                           Foreground="{DynamicResource Brush.OnAccent}" />
+              </Border>
+              <StackPanel Name="Step3Body" Grid.Column="1" Spacing="{DynamicResource Space.3}">
+                <TextBlock Text="{res:Text Connect.Step3.Title}" FontSize="18" FontWeight="Medium" />
+
+                <!-- Ready: the first search -->
+                <StackPanel Spacing="{DynamicResource Space.3}" IsVisible="{Binding IsReady}">
+                  <TextBlock Text="{res:Text Connect.Step3.Body}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                  <Button Classes="primary" theme:ButtonIcon.Key="Search" HorizontalAlignment="Left" Content="{res:Text Connect.Search}" Command="{Binding SearchCommand}" />
+                </StackPanel>
+
+                <!-- Searching or connecting -->
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.4}" IsVisible="{Binding IsBusy}">
+                  <TextBlock VerticalAlignment="Center" FontSize="15" Foreground="{DynamicResource Brush.Muted}" Text="{res:Text Connect.Searching}" IsVisible="{Binding IsSearching}" />
+                  <TextBlock VerticalAlignment="Center" FontSize="15" Foreground="{DynamicResource Brush.Muted}" Text="{res:Text Connect.Connecting}" IsVisible="{Binding IsConnecting}" />
+                  <Button Classes="secondary" Content="{res:Text Connect.Cancel}" Command="{Binding CancelCommand}" />
+                </StackPanel>
+
+                <!-- Found a car -->
+                <StackPanel Spacing="{DynamicResource Space.3}" IsVisible="{Binding IsFound}">
+                  <Border Background="{DynamicResource Brush.Bg}" CornerRadius="12" Padding="16">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.4}">
+                      <Border Width="40" Height="40" CornerRadius="12" VerticalAlignment="Center" Background="{DynamicResource Brush.AccentSoft}">
+                        <theme:Icon Key="Car" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{DynamicResource Space.1}">
+                        <TextBlock Text="{res:Text Connect.FoundTitle}" FontSize="16" FontWeight="Medium" />
+                        <TextBlock Text="{Binding FoundCarText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="primary" theme:ButtonIcon.Key="Plug" Content="{res:Text Connect.Connect}" Command="{Binding ConnectCommand}" />
+                    </Grid>
+                  </Border>
+                  <TextBlock Text="{res:Text Connect.FoundNote}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                  <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding SearchButtonText}" Command="{Binding SearchCommand}" />
+                </StackPanel>
+
+                <!-- No car found after a search -->
+                <StackPanel Spacing="{DynamicResource Space.3}" IsVisible="{Binding ShowHints}">
+                  <TextBlock Text="{Binding ErrorText}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Stop}" />
+                  <Button Classes="secondary" HorizontalAlignment="Left" Content="{Binding SearchButtonText}" Command="{Binding SearchCommand}" />
+                </StackPanel>
+
+                <!-- A car was found but connecting failed -->
+                <StackPanel Spacing="{DynamicResource Space.3}" IsVisible="{Binding ShowConnectFailure}">
+                  <TextBlock Text="{Binding ErrorText}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Stop}" />
+                  <TextBlock Name="ErrorDetailText" Text="{Binding ErrorDetail}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}"
+                             IsVisible="{Binding ErrorDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <Button Classes="secondary" HorizontalAlignment="Left" Content="{res:Text Connect.TryAgain}" Command="{Binding SearchCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Help column -->
+        <StackPanel Name="HelpColumn" Grid.Column="1" Spacing="{DynamicResource Space.5}" VerticalAlignment="Top">
+
+          <Border Classes="card" Padding="20" IsVisible="{Binding ShowHints}">
+            <StackPanel Spacing="{DynamicResource Space.2}">
+              <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.2}">
+                <theme:Icon Key="CircleHelp" Size="18" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Muted}" />
+                <TextBlock Text="{res:Text Connect.Hints.Title}" FontSize="16" FontWeight="Medium" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Hints}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" FontSize="13" TextWrapping="Wrap" Margin="0,4" Foreground="{DynamicResource Brush.Muted}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="16" Padding="20">
+            <StackPanel Spacing="{DynamicResource Space.2}">
+              <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.2}">
+                <theme:Icon Key="ShieldCheck" Size="18" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+                <TextBlock Text="{res:Text Connect.Network.Title}" FontSize="16" FontWeight="Medium" Foreground="{DynamicResource Brush.Accent}" />
+              </StackPanel>
+              <TextBlock Text="{res:Text Connect.Network.Body}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="16">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+              <theme:Icon Key="Lock" Size="16" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Ok}" />
+              <TextBlock Grid.Column="1" Text="{res:Text Connect.ReadOnly}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+            </Grid>
+          </Border>
+
+          <Border Classes="card" Padding="16">
+            <StackPanel Spacing="{DynamicResource Space.3}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <Border Width="40" Height="40" CornerRadius="12" VerticalAlignment="Top" Background="{DynamicResource Brush.AccentSoft}">
+                  <theme:Icon Key="Car" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.1}" VerticalAlignment="Center">
+                  <TextBlock Text="{res:Text Connect.Demo.Title}" FontSize="16" FontWeight="Medium" />
+                  <TextBlock Text="{res:Text Connect.Demo.Body}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                </StackPanel>
+              </Grid>
+              <Button Classes="secondary" theme:ButtonIcon.Key="Play" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Content="{res:Text Connect.Demo.Button}" Command="{Binding UseDemoCommand}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

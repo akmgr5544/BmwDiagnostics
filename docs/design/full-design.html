@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveCheck full design</title>
+<style>
+  :root { --pg:#eef0f4; --text:#14181F; --muted:#5B6472; --card:#fff; --line:#dfe3ea; --accent:#2F5BEA; }
+  body.dk { --pg:#0b0e12; --text:#E8EBF0; --muted:#9AA3B2; --card:#12161c; --line:#262c36; --accent:#6A8FF7; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--pg); color:var(--text); font:15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:1360px; margin:0 auto; padding:0 24px 96px; }
+  .bar { position:sticky; top:0; z-index:5; background:var(--pg); padding:12px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  .bar strong { margin-right:auto; }
+  .bar button { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:7px 14px; cursor:pointer; }
+  .bar button.on { outline:2px solid var(--accent); }
+  h1 { font-size:30px; margin:28px 0 4px; } h2 { font-size:22px; margin:44px 0 4px; }
+  p.lead { color:var(--muted); max-width:780px; margin:0 0 16px; }
+  .toc { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0; }
+  .toc a { color:var(--accent); text-decoration:none; border:1px solid var(--line); background:var(--card); border-radius:20px; padding:4px 12px; font-size:13px; }
+  .flow { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+  .shot { margin:0 0 28px; }
+  .shot figcaption { font-weight:600; margin:0 0 8px; } .shot figcaption span { font-weight:400; color:var(--muted); margin-left:8px; }
+  .row { display:grid; gap:20px; grid-template-columns:1fr; }
+  body.both .row { grid-template-columns:1fr 1fr; }
+  @media (max-width:1000px){ body.both .row { grid-template-columns:1fr; } }
+  .row .col img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .row .col small { display:none; color:var(--muted); }
+  body.both .row .col small { display:block; margin:4px 0 0; }
+  .l { display:block; } .d { display:none; }
+  body.dk .l { display:none; } body.dk .d { display:block; }
+  body.both .l, body.both .d { display:block; }
+  .note { border:1px solid var(--line); background:var(--card); border-radius:12px; padding:12px 16px; color:var(--muted); font-size:14px; max-width:780px; }
+</style>
+</head>
+<body class="both">
+<div class="wrap">
+<div class="bar">
+  <strong>DriveCheck: full design</strong>
+  <span style="color:var(--muted);font-size:13px">Show:</span>
+  <button data-m="light">Light</button><button data-m="dark">Dark</button><button data-m="both" class="on">Light + dark side by side</button>
+</div>
+
+<h1>What you will get</h1>
+<p class="lead">All 13 screens of the app, in light and dark, in the order a person meets them. Screens 01 to 08 and 09 to 13 are drawn in <code>docs/design/drivecheck.fig</code>; these are the exported images. Screens 11 to 13 show <strong>example steps</strong> for one service function; real procedures will come from entries checked on real cars.</p>
+<div class="toc" id="toc"></div>
+
+<div id="shots"></div>
+
+<h2>What is not shown</h2>
+<p class="note">Coding and programming screens are not part of this design. Service functions will appear one at a time, only after each has been checked on a real car. Data the car cannot report yet (car name, year, kilometres, next service) shows "Not available for this car yet" in the real app, not the sample values drawn here.</p>
+</div>
+
+<script>
+const S=[
+ ["01","connect","Connect","Find the car over the cable and connect. A demo car is there if no car is handy.","Start here"],
+ ["02","overview","Car overview","The home screen: run a health check, see problems, next service, battery, and quick actions.","After connecting"],
+ ["03","health-check-report","Health check report","Plain-language result of asking every control unit if anything is wrong.","From Overview → Run health check"],
+ ["04","problem-detail","Problem detail","What one fault means, how serious it is, and what to do.","From the report"],
+ ["06","safety-check","Safety check before clearing","Every precondition is checked before anything is written to the car.","From Problems → Clear fault codes"],
+ ["05","clear-codes-result","Clear codes result","What was cleared, the re-check, and the saved log.","After the safety check"],
+ ["09","live-data","Live data","Watch what the car reports once a second. Read only.","Sidebar → Live data"],
+ ["07","service","Service","Service reminders and the entry point to service functions.","Sidebar → Service"],
+ ["10","service-functions","Service functions","Steps the car needs after some repairs, grouped. Each starts a guided flow.","From Service"],
+ ["11","function-checks","Service function: checks","Preconditions and a plain explanation of what will happen. Example content.","Start on a function"],
+ ["12","function-running","Service function: running","Progress, the do-not-unplug banner, and a Stop safely button.","After confirming"],
+ ["13","function-result","Service function: result","Done or stopped safely, what ran, next steps, saved report. Example content.","When the function ends"],
+ ["08","settings","Settings","Appearance and units, expert mode with the safety limits, logs and a support export, and an About card with the independence note.","Sidebar → Settings"]
+];
+const shots=document.getElementById('shots'), toc=document.getElementById('toc');
+S.forEach(([n,slug,title,desc,from],i)=>{
+  const id='s'+n;
+  const a=document.createElement('a'); a.href='#'+id; a.textContent=n+' '+title; toc.appendChild(a);
+  const f=document.createElement('figure'); f.className='shot'; f.id=id;
+  f.innerHTML=`<figcaption>${n} · ${title}<span>${from}</span></figcaption><div class="flow">${desc}</div>
+  <div class="row"><div class="col l"><img loading="lazy" src="screens/${n}-${slug}-light.png" alt="${title}, light"><small>Light</small></div>
+  <div class="col d"><img loading="lazy" src="screens/${n}-${slug}-dark.png" alt="${title}, dark"><small>Dark</small></div></div>`;
+  shots.appendChild(f);
+});
+function setMode(m){
+  document.body.classList.remove('dk','both'); if(m==='dark') document.body.classList.add('dk'); if(m==='both') document.body.classList.add('both');
+  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  try{localStorage.setItem('dc-full-mode',m);}catch(e){}
+}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+let m='both'; try{m=localStorage.getItem('dc-full-mode')||'both';}catch(e){} setMode(m);
+</script>
+</body>
+</html>

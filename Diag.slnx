@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Diag.App/Diag.App.csproj" />
     <Project Path="src/Diag.Cli/Diag.Cli.csproj" />
     <Project Path="src/Diag.Knowledge/Diag.Knowledge.csproj" />
     <Project Path="src/Diag.Protocols/Diag.Protocols.csproj" />
@@ -8,6 +9,7 @@
     <Project Path="src/Diag.Transports/Diag.Transports.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Diag.App.Tests/Diag.App.Tests.csproj" />
     <Project Path="tests/Diag.Cli.Tests/Diag.Cli.Tests.csproj" />
     <Project Path="tests/Diag.Knowledge.Tests/Diag.Knowledge.Tests.csproj" />
     <Project Path="tests/Diag.Protocols.Tests/Diag.Protocols.Tests.csproj" />

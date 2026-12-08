@@ -19,6 +19,12 @@ public sealed partial class CarStore : ISessionLog, IAsyncDisposable
             step TEXT NOT NULL,
             unit INTEGER NULL,
             detail TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS last_check (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            at_utc TEXT NOT NULL,
+            units INTEGER NOT NULL,
+            faults INTEGER NOT NULL,
+            verdict TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS fault_snapshot (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             saved_at_utc TEXT NOT NULL);

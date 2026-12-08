@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveCheck design system preview</title>
+<style>
+  :root { --pg:#eef0f4; --pgtext:#14181F; --pgmuted:#5B6472; --pgcard:#fff; --pgborder:#dfe3ea; }
+  body.pgdark { --pg:#0b0e12; --pgtext:#E8EBF0; --pgmuted:#9AA3B2; --pgcard:#12161c; --pgborder:#262c36; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--pg); color:var(--pgtext); font:15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:32px 24px 80px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:22px; margin:48px 0 4px; } h3 { font-size:16px; margin:24px 0 8px; }
+  p.lead { color:var(--pgmuted); margin:0 0 16px; max-width:760px; }
+  .bar { position:sticky; top:0; z-index:5; background:var(--pg); padding:12px 0; display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--pgborder); }
+  .bar button { font:inherit; border:1px solid var(--pgborder); background:var(--pgcard); color:var(--pgtext); border-radius:10px; padding:8px 14px; cursor:pointer; }
+  .bar .sp { flex:1; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:20px; margin-right:8px; }
+  .tag.b { background:#fde8e8; color:#8a2020; } .tag.a { background:#e1f5e9; color:#14683a; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:900px){ .grid2 { grid-template-columns:1fr; } }
+  .panel { background:var(--pgcard); border:1px solid var(--pgborder); border-radius:16px; padding:20px; overflow:hidden; }
+  .cap { font-size:13px; color:var(--pgmuted); margin:8px 0 0; }
+  table.map { width:100%; border-collapse:collapse; font-size:14px; }
+  table.map td, table.map th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--pgborder); vertical-align:top; }
+  table.map th { color:var(--pgmuted); font-weight:600; }
+
+  /* ===== the screen frame, scaled to fit ===== */
+  .frameouter { overflow-x:auto; border:1px solid var(--pgborder); border-radius:12px; }
+  .frame { width:1040px; height:620px; display:grid; grid-template-columns:200px 1fr; position:relative; }
+
+  /* ===== NEW tokens ===== */
+  .new { --bg:#F5F6F8; --surface:#fff; --border:#E3E6EB; --text:#14181F; --muted:#5B6472; --accent:#2F5BEA; --accentSoft:#EAF0FF; --accentFill:#2F5BEA; --onAccent:#fff;
+         --ok:#167A41; --okSoft:#E7F6EE; --warn:#8F5A00; --warnSoft:#FFF4DC; --stop:#B93131; --stopSoft:#FDECEC; --mutedDisabled:#6B7380; }
+  .new.dk { --bg:#0F1217; --surface:#171B22; --border:#2A303A; --text:#E8EBF0; --muted:#9AA3B2; --accent:#5B82F5; --accentSoft:#1C2742; --accentFill:#3F66E0;
+         --ok:#3CC47C; --okSoft:#14301F; --warn:#E6A93A; --warnSoft:#33270F; --stop:#F06A6A; --stopSoft:#3A1A1A; --mutedDisabled:#8A93A2; }
+  /* ===== OLD tokens (current build) ===== */
+  .old { --bg:#F5F6F8; --surface:#fff; --border:#E3E6EB; --text:#14181F; --muted:#5B6472; --accent:#2F5BEA; --accentSoft:#EAF0FF; --accentFill:#2F5BEA; --onAccent:#fff;
+         --ok:#1F9D55; --okSoft:#E7F6EE; --warn:#B87400; --warnSoft:#FFF4DC; --stop:#D64545; --stopSoft:#FDECEC; --mutedDisabled:#5B6472; }
+  .old.dk { --bg:#0F1217; --surface:#171B22; --border:#2A303A; --text:#E8EBF0; --muted:#9AA3B2; --accent:#5B82F5; --accentSoft:#1C2742; --accentFill:#5B82F5;
+         --ok:#3CC47C; --okSoft:#14301F; --warn:#E6A93A; --warnSoft:#33270F; --stop:#F06A6A; --stopSoft:#3A1A1A; --mutedDisabled:#9AA3B2; }
+
+  .frame { background:var(--bg); color:var(--text); font-family:Inter, system-ui, sans-serif; font-size:15px; }
+  .side { background:var(--surface); border-right:1px solid var(--border); padding:20px 16px; display:flex; flex-direction:column; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; margin-bottom:24px; }
+  .logo .sq { width:32px; height:32px; border-radius:8px; background:var(--accentFill); color:var(--onAccent); display:grid; place-items:center; }
+  .nav { display:flex; flex-direction:column; gap:4px; }
+  .nav .it { display:flex; align-items:center; gap:12px; padding:9px 12px; border-radius:12px; font-size:14px; }
+  .nav .it.sel { background:var(--accentSoft); color:var(--accent); }
+  .nav .it.dis { color:var(--mutedDisabled); }
+  .old .nav .it.dis { opacity:.5; }
+  .status { margin-top:auto; border-radius:12px; padding:14px; background:var(--okSoft); font-size:13px; }
+  .status.idle { background:var(--warnSoft); }
+  .status b { font-weight:500; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .status .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); }
+  .status.idle .dot { background:var(--warn); }
+  .status small { color:var(--muted); display:block; margin-top:2px; }
+  .indep { font-size:11px; color:var(--muted); margin-top:12px; }
+  .main { padding:28px 32px; overflow:hidden; }
+  .eyebrow { font-size:12px; color:var(--muted); }
+  .title { font-size:26px; font-weight:700; margin:2px 0; } .sub { font-size:13px; color:var(--muted); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; }
+  .muted { color:var(--muted); } .small { font-size:13px; }
+
+  /* ===== buttons: OLD (default grey, mixed) ===== */
+  .old .btn { font:inherit; font-size:14px; border:0; background:#e6e6e6; color:#222; padding:5px 11px; border-radius:3px; }
+  .old.dk .btn { background:#3a3f48; color:#eee; }
+  .old .btn.primary { background:var(--accentFill); color:#fff; border-radius:12px; padding:14px 24px; font-size:16px; }
+  .old .btn.pdis { opacity:.45; }
+  .old .btn.dis { opacity:.5; }
+  /* ===== buttons: NEW system ===== */
+  .new .btn { font:inherit; font-size:15px; font-weight:500; display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 20px; border-radius:12px; border:1px solid transparent; cursor:default; white-space:nowrap; }
+  .new .btn.compact { height:36px; padding:0 14px; }
+  .new .btn.primary { background:var(--accentFill); color:var(--onAccent); }
+  .new .btn.secondary { background:var(--surface); color:var(--text); border-color:var(--border); }
+  .new .btn.quiet { background:transparent; color:var(--accent); }
+  .new .btn.danger { background:var(--stop); color:#fff; }
+  .new.dk .btn.danger { background:#C84444; }
+  .new .btn.hover.primary { filter:brightness(.92); } .new .btn.hover.secondary { background:var(--bg); } .new .btn.hover.quiet { background:var(--accentSoft); } .new .btn.hover.danger { filter:brightness(.92); }
+  .new .btn.press.primary { filter:brightness(.82); } .new .btn.press.secondary { background:var(--border); } .new .btn.press.quiet { background:var(--accentSoft); filter:brightness(.95); } .new .btn.press.danger { filter:brightness(.82); }
+  .new .btn.focus { outline:2px solid var(--accent); outline-offset:2px; }
+  .new .btn.dis.primary { background:var(--border); color:var(--mutedDisabled); }
+  .new .btn.dis.secondary { background:var(--bg); color:var(--mutedDisabled); border-color:var(--border); }
+  .new .btn.dis.quiet { color:var(--mutedDisabled); }
+  .new .btn.dis.danger { background:var(--border); color:var(--mutedDisabled); }
+  .btn svg { width:18px; height:18px; }
+
+  .ico { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .glyph { font-size:15px; width:20px; text-align:center; }
+  .hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:26px 28px; }
+  .hero h4 { margin:0 0 6px; font-size:20px; } .hero p { margin:0 0 6px; max-width:520px; }
+  .cards3 { display:grid; grid-template-columns:repeat(3,1fr); }
+  .new .cards3 { gap:24px; margin-top:24px; } .old .cards3 { gap:16px; margin-top:16px; }
+  .hero { margin-top:20px; }
+  .iconbox { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; margin-bottom:10px; }
+  .pill { display:inline-block; border-radius:20px; padding:3px 10px; margin-bottom:8px; font-weight:700; }
+  .cardval { font-size:17px; margin:2px 0; }
+  .qa { margin-top:24px; } .qa .row { display:flex; gap:12px; margin-top:10px; }
+
+  /* connect */
+  .steps { padding:0; } .step { display:grid; grid-template-columns:32px 1fr; gap:16px; padding:22px 24px; border-bottom:1px solid var(--border); } .step:last-child { border-bottom:0; }
+  .circ { width:32px; height:32px; border-radius:16px; display:grid; place-items:center; background:var(--border); font-weight:500; }
+  .circ.ok { background:var(--okSoft); color:var(--ok); } .circ.ac { background:var(--accentFill); color:var(--onAccent); }
+  .st { font-size:17px; font-weight:500; }
+  .conn { display:grid; grid-template-columns:1fr 280px; gap:24px; margin-top:18px; }
+  .old .conn { gap:16px; }
+  .help { display:flex; flex-direction:column; gap:16px; }
+  .old .help { gap:10px; }
+  .banner { background:var(--warnSoft); color:var(--warn); font-weight:500; padding:8px 16px; font-size:13px; }
+  .note { border-radius:16px; padding:16px; font-size:13px; } .note.blue { background:var(--accentSoft); } .note.blue b { color:var(--accent); display:flex; align-items:center; gap:8px; font-size:15px; font-weight:500; margin-bottom:6px; }
+  .rowicon { display:flex; gap:10px; align-items:flex-start; }
+  .found { background:var(--bg); border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; margin:10px 0; }
+
+  /* contrast */
+  .sw { display:inline-flex; align-items:center; justify-content:center; width:150px; height:44px; border-radius:10px; font-weight:600; font-size:14px; }
+  .ratio { font-variant-numeric:tabular-nums; font-weight:600; }
+  .fail { color:#c23030; } .pass { color:#17803f; }
+  body.pgdark .fail { color:#ff8a8a; } body.pgdark .pass { color:#5fd391; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0; font-size:13px; color:var(--pgmuted); }
+  .kindgrid { display:grid; grid-template-columns:110px repeat(5, auto); gap:12px 14px; align-items:center; justify-content:start; }
+  .kindgrid .h { font-size:12px; color:var(--pgmuted); }
+  .surfacebox { padding:20px; border-radius:12px; margin-top:8px; }
+  .surfacebox.new { background:var(--bg); }
+
+  .new { --borderStrong:#8A93A2; } .new.dk { --borderStrong:#5B6574; }
+  .new .btn.secondary.v2 { border:1.5px solid var(--borderStrong); box-shadow:0 1px 2px rgba(20,24,31,.14); }
+  .new.dk .btn.secondary.v2 { box-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .new .btn.secondary.v2.hover { background:var(--accentSoft); border-color:var(--accent); color:var(--accent); transform:translateY(-1px); box-shadow:0 3px 8px rgba(47,91,234,.18); }
+  .tiles { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+  @media (max-width:900px){ .tiles { grid-template-columns:1fr; } }
+  .new .tile { font:inherit; display:flex; align-items:center; gap:14px; text-align:left; width:100%; min-height:64px; padding:12px 14px; border-radius:14px; border:1.5px solid var(--borderStrong); background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(20,24,31,.14); cursor:pointer; }
+  .new.dk .tile { box-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .new .tile:hover { border-color:var(--accent); transform:translateY(-1px); box-shadow:0 3px 8px rgba(47,91,234,.18); }
+  .new .tile .iconbox { margin:0; flex:none; width:36px; height:36px; }
+  .new .tile .t { flex:1; display:flex; flex-direction:column; min-width:0; } .new .tile .t b { font-weight:500; font-size:14px; }
+  .new .tile .chev { color:var(--muted); }
+  .new .tile.dis { border-color:var(--border); box-shadow:none; color:var(--mutedDisabled); cursor:default; background:var(--bg); } .new .tile.dis:hover { transform:none; border-color:var(--border); box-shadow:none; }
+  .new .tile.dis .small { color:var(--mutedDisabled); }
+  .opts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; }
+  @media (max-width:1000px){ .opts { grid-template-columns:1fr; } }
+  .minif { margin-top:8px; height:340px; display:grid; grid-template-columns:180px 1fr; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--bg); color:var(--text); }
+  .minif .side { padding:14px 12px; } .minif .logo { font-size:15px; margin-bottom:16px; } .minif .logo .sq { width:26px; height:26px; } .minif .nav .it { font-size:13px; padding:7px 10px; }
+  .minif .main { padding:16px 18px; }
+  .qcard { margin-top:auto; border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--surface); font-size:13px; }
+  .qcard b { display:flex; align-items:center; gap:8px; font-weight:500; } .qcard small { color:var(--muted); display:block; }
+  .qcard .dot, .pillst .dot, .carcard .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); display:inline-block; }
+  .topbar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--surface); border-bottom:1px solid var(--border); font-size:13px; }
+  .topbar .sp { flex:1; }
+  .pillst { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:20px; padding:4px 12px; background:var(--okSoft); color:var(--text); }
+  .pillst .muted { color:var(--muted); }
+  .demo { font-weight:700; font-size:11px; letter-spacing:.06em; color:var(--warn); background:var(--warnSoft); border-radius:20px; padding:4px 10px; }
+  .carcard { font:inherit; display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:8px; border-radius:12px; border:1.5px solid var(--borderStrong); background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(20,24,31,.14); }
+  .carcard .t { flex:1; display:flex; flex-direction:column; font-size:13px; } .carcard .t b { font-weight:500; } .carcard small { color:var(--muted); display:flex; gap:6px; align-items:center; } .carcard .iconbox { width:32px; height:32px; }
+  .menu { margin:6px 0 0; border:1px solid var(--border); border-radius:12px; background:var(--surface); box-shadow:0 6px 16px rgba(0,0,0,.15); font-size:13px; overflow:hidden; }
+  .menu div { padding:9px 12px; } .menu .out { color:var(--stop); display:flex; gap:8px; align-items:center; border-top:1px solid var(--border); }
+  .new .btn.secondary.v2.dis { border-color:var(--border); box-shadow:none; }
+  .carcard.idle { border-color:var(--border); box-shadow:none; background:var(--surface); }
+  .carcard svg { flex:none; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="bar">
+  <strong>DriveCheck design system preview</strong>
+  <span class="sp"></span>
+  <span style="color:var(--pgmuted);font-size:13px">Theme:</span>
+  <button data-m="light">Light</button>
+  <button data-m="dark">Dark</button>
+  <button data-m="both">Light + dark together</button>
+</div>
+
+<h1 style="margin-top:24px">What will change</h1>
+<p class="lead">This page is a local, static preview of plan 05. "Before" is rebuilt from the current Avalonia code and your issue list (it is an approximation, not a screenshot). "After" is the new system from the approved design doc. The toggle above switches the app theme in every frame.</p>
+
+<div class="panel">
+<table class="map">
+  <tr><th>#</th><th>Your issue</th><th>Fix</th><th>See</th></tr>
+  <tr><td>1</td><td>No icons anywhere</td><td>Lucide icons: sidebar, pulse logo, shield and lock cards, green step check</td><td>Screens</td></tr>
+  <tr><td>2</td><td>Disabled sidebar items nearly invisible</td><td>Own readable disabled colour (4.5:1) instead of 50% opacity</td><td>Screens, Buttons</td></tr>
+  <tr><td>3</td><td>Demo-car button is a plain grey rectangle</td><td>An explaining card with a full-width "Start the demo car" button; one secondary button style (strong outline, shadow, icon) for Cancel, Try again, quick actions</td><td>Buttons, Connect</td></tr>
+  <tr><td>4</td><td>Spacing looser than the mockup</td><td>4 px scale; cards 24 apart, steps and actions 12</td><td>Connect</td></tr>
+  <tr><td>5, 6</td><td>Glyph icons and grey quick actions</td><td>Icons in rounded squares; white bordered buttons with icons</td><td>Overview</td></tr>
+  <tr><td>7</td><td>Problems card lacks its second line</td><td>"1 should be checked soon · 1 for information" when a last check exists</td><td>Overview</td></tr>
+  <tr><td>8</td><td>No car name in the header</td><td>Unchanged by design (cannot be read from the car yet)</td><td>Overview</td></tr>
+  <tr><td>9</td><td>Contrast below 4.5:1</td><td>Darker warn, ok, stop; deeper dark-mode button fill</td><td>Contrast</td></tr>
+  <tr><td>Disconnect</td><td>Green box and Disconnect button at the bottom of the sidebar</td><td>Car card at the top of the sidebar; Disconnect is in its menu</td><td>Your choices, Screens</td></tr>
+  <tr><td>10, 11</td><td>Idle status says "Looking for a car…"; no dot</td><td>"Not connected / Press Look for my car" with an amber or green dot</td><td>Screens</td></tr>
+  <tr><td>12</td><td>Connect failure shows the "No car found?" hints</td><td>Failure shows the error and Try again only</td><td>(logic; not drawn)</td></tr>
+</table>
+</div>
+
+<h2>Your choices: buttons that look like buttons, and a better connection area</h2>
+<p class="lead">You said the demo button, the quick actions and Disconnect don't read as buttons, and that the green box with Disconnect in the sidebar isn't good. These are the four choices you made, drawn out. They are written into the design doc and the plan.</p>
+
+<h3>A. A secondary button you can't mistake</h3>
+<div class="panel dual">
+  <div class="new" style="background:var(--bg);padding:20px;border-radius:12px;color:var(--text)">
+    <div class="grid2">
+      <div>
+        <span class="tag b">Before (the first preview)</span>
+        <p class="small muted" style="margin:6px 0 10px">White, thin pale border: looks like a label.</p>
+        <button class="btn secondary"><i data-i="plug"></i>Disconnect</button>
+      </div>
+      <div>
+        <span class="tag a">After</span>
+        <p class="small muted" style="margin:6px 0 10px">Stronger 1.5 px outline (3:1 against the background), a small shadow, a lift on hover, an icon. New token <code>borderStrong</code>.</p>
+        <button class="btn secondary v2"><i data-i="unplug"></i>Disconnect</button>
+        <button class="btn secondary v2 hover" style="margin-left:8px"><i data-i="unplug"></i>Hover</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>B. The demo car: a card that explains itself</h3>
+<div class="panel dual">
+  <div class="new" style="background:var(--bg);padding:20px;border-radius:12px;color:var(--text)">
+    <div class="grid2">
+      <div>
+        <span class="tag b">Before</span>
+        <div style="margin-top:10px"><button class="btn secondary">No car handy? Try the demo car</button></div>
+      </div>
+      <div style="max-width:340px">
+        <span class="tag a">After</span>
+        <div class="card" style="margin-top:10px">
+          <div class="rowicon"><div class="iconbox" style="background:var(--accentSoft);color:var(--accent);margin:0;flex:none"><i data-i="car"></i></div>
+            <div><b style="font-weight:500">No car handy?</b><div class="small muted">Try a practice car inside the app. Nothing real is read or changed.</div></div></div>
+          <button class="btn secondary v2" style="margin-top:14px;width:100%"><i data-i="play"></i>Start the demo car</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>C. Quick actions: a row of outlined buttons with icons</h3>
+<div class="panel dual">
+  <div class="new" style="background:var(--bg);padding:20px;border-radius:12px;color:var(--text)">
+    <div class="grid2">
+      <div><span class="tag b">Before</span>
+        <div class="small" style="margin:10px 0 8px">Quick actions</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn secondary" style="background:#e6e6e6;border:0;border-radius:3px;height:30px;padding:0 11px;font-weight:400;font-size:14px">Clear fault codes</button><button class="btn secondary" style="background:#e6e6e6;border:0;border-radius:3px;height:30px;padding:0 11px;font-weight:400;font-size:14px">Reset service reminder</button></div></div>
+      <div><span class="tag a">After</span>
+        <div class="small" style="margin:10px 0 8px">Quick actions</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn secondary v2"><i data-i="eraser"></i>Clear fault codes</button><button class="btn secondary v2"><i data-i="rotate"></i>Reset service reminder</button><button class="btn secondary v2"><i data-i="batt"></i>Register new battery</button></div>
+        <p class="cap">Same shape as every other secondary button. Disabled ones stay readable and show their reason as a tooltip.</p></div>
+    </div>
+  </div>
+</div>
+
+<h3>D. The connection area: a car card at the top of the sidebar</h3>
+<p class="lead">The green box and the Disconnect button at the bottom of the sidebar are gone. The card shows the car and the status; its menu holds Disconnect.</p>
+<div class="panel dual">
+<div class="new" style="color:var(--text)">
+<div class="opts">
+  <div>
+    <strong>Not connected</strong>
+    <div class="minif"><div class="side">
+      <div class="logo"><span class="sq"><i data-i="activity"></i></span>DriveCheck</div>
+      <div class="carcard idle"><span class="iconbox" style="background:var(--warnSoft);color:var(--warn);margin:0"><i data-i="plug"></i></span><span class="t"><b>Not connected</b><small><span class="dot" style="background:var(--warn)"></span>Press Look for my car</small></span></div>
+      <div class="nav" style="margin-top:14px"><div class="it sel"><i data-i="plug"></i>Connect</div></div>
+    </div><div class="main"><div class="title" style="font-size:18px">Let's connect</div></div></div>
+    <p class="cap">Amber dot, no chevron, no menu.</p>
+  </div>
+  <div>
+    <strong>Connected</strong>
+    <div class="minif"><div class="side">
+      <div class="logo"><span class="sq"><i data-i="activity"></i></span>DriveCheck</div>
+      <button class="carcard"><span class="iconbox" style="background:var(--okSoft);color:var(--ok);margin:0"><i data-i="car"></i></span><span class="t"><b>Demo car</b><small><span class="dot"></span>Connected</small></span><i data-i="down"></i></button>
+      <div class="nav" style="margin-top:14px"><div class="it sel"><i data-i="dash"></i>Overview</div><div class="it dis"><i data-i="activity"></i>Health check</div><div class="it dis"><i data-i="alert"></i>Problems</div></div>
+    </div><div class="main"><div class="title" style="font-size:18px">Demo car</div></div></div>
+    <p class="cap">Green dot and a chevron: it is clickable.</p>
+  </div>
+  <div>
+    <strong>Connected, menu open</strong>
+    <div class="minif"><div class="side">
+      <div class="logo"><span class="sq"><i data-i="activity"></i></span>DriveCheck</div>
+      <button class="carcard"><span class="iconbox" style="background:var(--okSoft);color:var(--ok);margin:0"><i data-i="car"></i></span><span class="t"><b>Demo car</b><small><span class="dot"></span>Connected</small></span><i data-i="down"></i></button>
+      <div class="menu"><div class="muted">ENET · 169.254.12.7</div><div class="out"><i data-i="unplug"></i>Disconnect</div></div>
+      <div class="nav" style="margin-top:10px"><div class="it sel"><i data-i="dash"></i>Overview</div></div>
+    </div><div class="main"><div class="title" style="font-size:18px">Demo car</div></div></div>
+    <p class="cap">Disconnect is one click deeper, so it is hard to hit by accident.</p>
+  </div>
+</div></div></div>
+
+<h2>1. Buttons</h2>
+<p class="lead">Four kinds, two heights, one corner radius (12), icon at the left. Every kind has the same five states. Disabled uses its own readable colours, not a washed-out copy.</p>
+
+<div class="grid2">
+  <div class="panel">
+    <span class="tag b">Before</span><strong>What the app has now</strong>
+    <div class="surfacebox old" id="oldbtns" style="background:var(--bg);">
+      <div class="old" style="--x:0">
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; color:var(--text)">
+          <button class="btn primary">Look for my car</button>
+          <button class="btn">Cancel</button>
+          <button class="btn">Disconnect</button>
+          <button class="btn">No car handy? Try the demo car</button>
+          <button class="btn dis">Clear fault codes</button>
+        </div>
+      </div>
+    </div>
+    <p class="cap">One styled button; everything else is the default grey rectangle with tiny corners and a different height. That is the "different shapes and sizes" you saw.</p>
+  </div>
+  <div class="panel">
+    <span class="tag a">After</span><strong>Same shape, same height</strong>
+    <div class="surfacebox new" id="newbtns">
+      <div class="new" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; color:var(--text)">
+        <button class="btn primary"><i data-i="search"></i>Look for my car</button>
+        <button class="btn secondary">Cancel</button>
+        <button class="btn secondary"><i data-i="plug"></i>Disconnect</button>
+        <button class="btn secondary">No car handy? Try the demo car</button>
+        <button class="btn secondary dis"><i data-i="eraser"></i>Clear fault codes</button>
+      </div>
+    </div>
+    <p class="cap">All 44 px high, radius 12. Disabled buttons keep a readable label.</p>
+  </div>
+</div>
+
+<h3>All kinds and states (new)</h3>
+<div class="panel">
+  <div class="new" id="kinds" style="background:var(--bg); padding:20px; border-radius:12px;">
+    <div class="kindgrid" style="color:var(--text)">
+      <span class="h"></span><span class="h">Rest</span><span class="h">Hover</span><span class="h">Pressed</span><span class="h">Keyboard focus</span><span class="h">Disabled</span>
+      <span class="small">Primary</span>
+      <button class="btn primary"><i data-i="play"></i>Run health check</button><button class="btn primary hover"><i data-i="play"></i>Run health check</button><button class="btn primary press"><i data-i="play"></i>Run health check</button><button class="btn primary focus"><i data-i="play"></i>Run health check</button><button class="btn primary dis"><i data-i="play"></i>Run health check</button>
+      <span class="small">Secondary</span>
+      <button class="btn secondary"><i data-i="rotate"></i>Reset service reminder</button><button class="btn secondary hover"><i data-i="rotate"></i>Reset service reminder</button><button class="btn secondary press"><i data-i="rotate"></i>Reset service reminder</button><button class="btn secondary focus"><i data-i="rotate"></i>Reset service reminder</button><button class="btn secondary dis"><i data-i="rotate"></i>Reset service reminder</button>
+      <span class="small">Quiet</span>
+      <button class="btn quiet">Show details</button><button class="btn quiet hover">Show details</button><button class="btn quiet press">Show details</button><button class="btn quiet focus">Show details</button><button class="btn quiet dis">Show details</button>
+      <span class="small">Danger</span>
+      <button class="btn danger"><i data-i="eraser"></i>Clear codes</button><button class="btn danger hover"><i data-i="eraser"></i>Clear codes</button><button class="btn danger press"><i data-i="eraser"></i>Clear codes</button><button class="btn danger focus"><i data-i="eraser"></i>Clear codes</button><button class="btn danger dis"><i data-i="eraser"></i>Clear codes</button>
+      <span class="small">Compact (36)</span>
+      <button class="btn secondary compact">Cancel</button><button class="btn primary compact">Connect</button><button class="btn quiet compact">Skip</button><button class="btn danger compact">Clear</button><button class="btn secondary compact dis">Disconnect</button>
+    </div>
+  </div>
+  <p class="cap">The danger button appears only inside the safety check (clearing fault codes). Pressed and hover are shown statically here.</p>
+</div>
+
+<h2>2. Contrast fixes</h2>
+<p class="lead">Your numbers match what I computed. The hue stays the same; only the text colour is darkened. Rows with a red ratio fail 4.5:1 today.</p>
+<div class="panel">
+<table class="map">
+  <tr><th>Where</th><th>Before</th><th>After</th></tr>
+  <tr><td>DEMO banner (warn on warnSoft, light)</td>
+      <td><span class="sw" style="background:#FFF4DC;color:#B87400">DEMO MODE</span> <span class="ratio fail">3.47</span></td>
+      <td><span class="sw" style="background:#FFF4DC;color:#8F5A00">DEMO MODE</span> <span class="ratio pass">5.30</span></td></tr>
+  <tr><td>"Cable detected" (ok on okSoft, light)</td>
+      <td><span class="sw" style="background:#E7F6EE;color:#1F9D55">Cable detected</span> <span class="ratio fail">3.13</span></td>
+      <td><span class="sw" style="background:#E7F6EE;color:#167A41">Cable detected</span> <span class="ratio pass">4.83</span></td></tr>
+  <tr><td>"No cable" (stop on stopSoft, light)</td>
+      <td><span class="sw" style="background:#FDECEC;color:#D64545">No cable</span> <span class="ratio fail">3.83</span></td>
+      <td><span class="sw" style="background:#FDECEC;color:#B93131">No cable</span> <span class="ratio pass">5.18</span></td></tr>
+  <tr><td>Connect error text (stop on white, light)</td>
+      <td><span class="sw" style="background:#fff;color:#D64545;border:1px solid #ddd">Error text</span> <span class="ratio fail">4.38</span></td>
+      <td><span class="sw" style="background:#fff;color:#B93131;border:1px solid #ddd">Error text</span> <span class="ratio pass">5.92</span></td></tr>
+  <tr><td>White label on dark-mode button</td>
+      <td><span class="sw" style="background:#5B82F5;color:#fff">Look for my car</span> <span class="ratio fail">3.53</span></td>
+      <td><span class="sw" style="background:#3F66E0;color:#fff">Look for my car</span> <span class="ratio pass">5.01</span></td></tr>
+</table>
+</div>
+<p class="cap">The two disabled colours (<code>mutedDisabled</code>) get their exact values in Task 1 and are checked at 4.5:1 on every background.</p>
+
+<h2>3. Screens: before and after</h2>
+<p class="lead">Scroll sideways inside a frame if your window is narrow. Frames are 1040 px wide (a little narrower than the 1280 mockups so they fit; the layout is the same).</p>
+
+<h3>Overview</h3>
+<span class="tag b">Before</span>
+<div class="frameouter"><div class="frame old" id="ovOld">
+  <div class="side">
+    <div class="logo"><span class="sq">♥</span>DriveCheck</div>
+    <div class="nav">
+      <div class="it sel">Overview</div><div class="it dis">Health check</div><div class="it dis">Problems</div><div class="it dis">Service</div><div class="it dis">Settings</div>
+    </div>
+    <div class="status"><b>Connected</b><small>Demo car</small><button class="btn" style="margin-top:8px">Disconnect</button></div>
+    <div class="indep">Independent tool. Not affiliated with any car maker.</div>
+  </div>
+  <div class="main">
+    <div class="eyebrow">YOUR CAR</div><div class="title">Demo car</div><div class="sub">Not available for this car yet</div>
+    <div class="card hero"><div><h4>Check your car's health</h4><p class="muted">We'll ask every computer in your car if anything is wrong and explain it in plain words. Nothing in the car is changed.</p><span class="small muted">Last check: 12 days ago · 2 problems found</span></div><button class="btn primary pdis">Run health check</button></div>
+    <div class="cards3">
+      <div class="card"><span class="pill" style="background:var(--warnSoft);color:var(--warn)">!</span><div class="small muted">Problems</div><div class="cardval">2 need attention</div></div>
+      <div class="card"><span class="pill" style="background:var(--accentSoft);color:var(--accent)">⚙</span><div class="small muted">Next service</div><div class="cardval">Not available for this car yet</div></div>
+      <div class="card"><span class="pill" style="background:var(--okSoft);color:var(--ok)">⚡</span><div class="small muted">Battery</div><div class="cardval">Not available for this car yet</div></div>
+    </div>
+    <div class="qa"><div class="small">Quick actions</div><div class="row"><button class="btn dis">Clear fault codes</button><button class="btn dis">Reset service reminder</button><button class="btn dis">Register new battery</button></div></div>
+  </div>
+</div></div>
+
+<div style="height:20px"></div>
+<span class="tag a">After</span>
+<div class="frameouter"><div class="frame new" id="ovNew">
+  <div class="side">
+    <div class="logo"><span class="sq"><i data-i="activity"></i></span>DriveCheck</div>
+    <button class="carcard" style="margin-bottom:14px"><span class="iconbox" style="background:var(--okSoft);color:var(--ok);margin:0"><i data-i="car"></i></span><span class="t"><b>Demo car</b><small><span class="dot"></span>Connected</small></span><i data-i="down"></i></button>
+    <div class="nav">
+      <div class="it sel"><i data-i="dash"></i>Overview</div><div class="it dis"><i data-i="activity"></i>Health check</div><div class="it dis"><i data-i="alert"></i>Problems</div><div class="it dis"><i data-i="wrench"></i>Service</div><div class="it dis"><i data-i="gear"></i>Settings</div>
+    </div>
+    <div class="indep" style="margin-top:auto">Independent tool. Not affiliated with any car maker.</div>
+  </div>
+  <div class="main">
+    <div class="eyebrow">YOUR CAR</div><div class="title">Demo car</div><div class="sub">Not available for this car yet</div>
+    <div class="card hero"><div><h4>Check your car's health</h4><p class="muted">We'll ask every computer in your car if anything is wrong and explain it in plain words. Nothing in the car is changed.</p><span class="small muted">Last check: 12 days ago · 2 problems found</span></div><button class="btn primary dis"><i data-i="play"></i>Run health check</button></div>
+    <div class="cards3">
+      <div class="card"><div class="iconbox" style="background:var(--warnSoft);color:var(--warn)"><i data-i="alert"></i></div><div class="small muted">Problems</div><div class="cardval">2 need attention</div><div class="small muted">1 should be checked soon · 1 for information</div></div>
+      <div class="card"><div class="iconbox" style="background:var(--accentSoft);color:var(--accent)"><i data-i="drop"></i></div><div class="small muted">Next service</div><div class="cardval">Not available for this car yet</div></div>
+      <div class="card"><div class="iconbox" style="background:var(--okSoft);color:var(--ok)"><i data-i="batt"></i></div><div class="small muted">Battery</div><div class="cardval">Not available for this car yet</div></div>
+    </div>
+    <div class="qa"><div class="small">Quick actions</div><div class="row"><button class="btn secondary v2 dis"><i data-i="eraser"></i>Clear fault codes</button><button class="btn secondary v2 dis"><i data-i="rotate"></i>Reset service reminder</button><button class="btn secondary v2 dis"><i data-i="batt"></i>Register new battery</button></div></div>
+  </div>
+</div></div>
+<p class="cap">Header still shows "Demo car" because model, year and kilometres cannot be read from the car yet (issue 8, by design). The second line on the Problems card appears only when a last check exists.</p>
+
+<h3>Connect (searching, no cable yet)</h3>
+<span class="tag b">Before</span>
+<div class="frameouter"><div class="frame old" id="coOld">
+  <div class="side">
+    <div class="logo"><span class="sq">♥</span>DriveCheck</div>
+    <div class="nav"><div class="it sel">Connect</div></div>
+    <div class="status idle"><b>Not connected</b><small>Looking for a car…</small></div>
+    <div class="indep">Independent tool. Not affiliated with any car maker.</div>
+  </div>
+  <div class="main">
+    <div class="eyebrow">CONNECT</div><div class="title">Let's connect to your car</div><div class="sub">Three quick steps. Connecting only reads information.</div>
+    <div class="conn">
+      <div class="card steps">
+        <div class="step"><div class="circ">1</div><div><div class="st">Plug in the cable</div><div class="muted small">Use the ENET cable from the OBD port to this computer.</div><div class="small" style="color:var(--warn)">No cable detected</div></div></div>
+        <div class="step"><div class="circ">2</div><div><div class="st">Switch the ignition on</div><div class="muted small">Engine off.</div></div></div>
+        <div class="step"><div class="circ ac">3</div><div><div class="st">Look for your car</div><div style="margin-top:8px"><button class="btn primary">Look for my car</button></div></div></div>
+      </div>
+      <div class="help">
+        <div class="note blue"><b>Allow local network access</b>macOS may ask once. Say yes so the app can find the car.</div>
+        <div class="card small muted" style="padding:14px">Connecting only reads information. Nothing is changed.</div>
+        <div><button class="btn">No car handy? Try the demo car</button></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div style="height:20px"></div>
+<span class="tag a">After</span>
+<div class="frameouter"><div class="frame new" id="coNew">
+  <div class="side">
+    <div class="logo"><span class="sq"><i data-i="activity"></i></span>DriveCheck</div>
+    <div class="carcard idle" style="margin-bottom:14px"><span class="iconbox" style="background:var(--warnSoft);color:var(--warn);margin:0"><i data-i="plug"></i></span><span class="t"><b>Not connected</b><small><span class="dot" style="background:var(--warn)"></span>Press Look for my car</small></span></div>
+    <div class="nav"><div class="it sel"><i data-i="plug"></i>Connect</div></div>
+    <div class="indep" style="margin-top:auto">Independent tool. Not affiliated with any car maker.</div>
+  </div>
+  <div class="main">
+    <div class="eyebrow">CONNECT</div><div class="title">Let's connect to your car</div><div class="sub">Three quick steps. Connecting only reads information.</div>
+    <div class="conn">
+      <div class="card steps">
+        <div class="step"><div class="circ ok"><i data-i="check"></i></div><div><div class="st">Plug in the cable</div><div class="muted small">Use the ENET cable from the OBD port to this computer.</div><div class="small" style="color:var(--ok)">Cable detected</div></div></div>
+        <div class="step"><div class="circ">2</div><div><div class="st">Switch the ignition on</div><div class="muted small">Engine off.</div></div></div>
+        <div class="step"><div class="circ ac">3</div><div><div class="st">Look for your car</div><div style="margin-top:8px"><button class="btn primary"><i data-i="search"></i>Look for my car</button></div></div></div>
+      </div>
+      <div class="help">
+        <div class="note blue"><b><i data-i="shield"></i>Allow local network access</b>macOS may ask once. Say yes so the app can find the car.</div>
+        <div class="card small muted rowicon" style="padding:14px"><i data-i="lock"></i><span>Connecting only reads information. Nothing is changed.</span></div>
+        <div class="card" style="padding:16px"><div class="rowicon"><div class="iconbox" style="background:var(--accentSoft);color:var(--accent);margin:0;flex:none"><i data-i="car"></i></div><div><b style="font-weight:500">No car handy?</b><div class="small muted">Try a practice car inside the app. Nothing real is read or changed.</div></div></div><button class="btn secondary v2" style="margin-top:12px;width:100%"><i data-i="play"></i>Start the demo car</button></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<p class="cap">The "After" frame shows the cable already detected, to show the green check and the darker green text; before a cable is found, step 1 shows the number and the darker amber text.</p>
+
+<h2>4. Icons (Lucide)</h2>
+<div class="panel"><div id="iconlist" style="display:flex; flex-wrap:wrap; gap:20px;"></div>
+<p class="cap">Drawn here from the Lucide shapes (ISC licence) at 1.75 px stroke. The app will load them as vector resources from the Lucide source files.</p></div>
+
+<h2>What stays the same</h2>
+<p class="lead">Palette hues, Inter font, card radius 16, 240 px sidebar, screen layout and content, light and dark themes, and the safety rules. Only buttons, icons, spacing, disabled looks, four text colours and a few wordings change.</p>
+</div>
+
+<script>
+const I = {
+  dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  play:'<path d="M6 3l14 9-14 9z"/>',
+  eraser:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+  rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  batt:'<path d="m11 7-3 5h4l-3 5"/><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935"/><path d="M22 14v-4"/><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936"/>',
+  drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  unplug:'<path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.4-2.4a2.4 2.4 0 0 0-3.4 0Z"/>',
+  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>'
+};
+const NAMES = {dash:'LayoutDashboard',activity:'Activity',alert:'TriangleAlert',wrench:'Wrench',gear:'Settings',shield:'ShieldCheck',lock:'Lock',check:'Check',play:'Play',eraser:'Eraser',rotate:'RotateCcw',batt:'BatteryCharging',drop:'Droplet',plug:'Plug',search:'Search'};
+function svg(k){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(I[k]||'')+'</svg>';}
+document.querySelectorAll('i[data-i]').forEach(e=>{e.outerHTML=svg(e.dataset.i);});
+const list=document.getElementById('iconlist');
+Object.keys(NAMES).forEach(k=>{const d=document.createElement('div');d.style.cssText='width:108px;text-align:center;font-size:12px;color:var(--pgmuted)';d.innerHTML='<div style="width:48px;height:48px;margin:0 auto 6px;border-radius:12px;background:#EAF0FF;color:#2F5BEA;display:grid;place-items:center">'+svg(k)+'</div>'+NAMES[k];list.appendChild(d);});
+// Blocks that get a dark copy in "both" mode: every screen frame and the all-states button panel.
+const blocks=[...document.querySelectorAll('.frameouter'), ...document.querySelectorAll('.dual'), document.getElementById('kinds').closest('.panel'),
+              document.getElementById('oldbtns').closest('.panel'), document.getElementById('newbtns').closest('.panel')];
+function setDark(root,dark){ root.querySelectorAll('.new, .old').forEach(e=>e.classList.toggle('dk',dark)); }
+function setMode(m){
+  document.querySelectorAll('.clone').forEach(c=>c.remove());
+  const dark=(m==='dark');
+  document.body.classList.toggle('pgdark',dark);
+  setDark(document,dark);
+  if(m==='both'){
+    blocks.forEach(b=>{
+      const c=b.cloneNode(true); c.classList.add('clone'); setDark(c,true);
+      const wrap=document.createElement('div'); wrap.className='clone'; wrap.style.margin='12px 0 0';
+      wrap.innerHTML='<div class="small" style="margin:6px 0;color:var(--pgmuted);font-weight:600">Dark theme</div>'; c.classList.remove('clone'); wrap.appendChild(c);
+      b.after(wrap);
+    });
+  }
+  document.querySelectorAll('.bar button[data-m]').forEach(x=>x.style.outline=(x.dataset.m===m)?'2px solid #2F5BEA':'none');
+  try{localStorage.setItem('dc-mode',m);}catch(e){}
+}
+document.querySelectorAll('.bar button[data-m]').forEach(x=>x.onclick=()=>setMode(x.dataset.m));
+let start='both'; try{start=localStorage.getItem('dc-mode')||'both';}catch(e){}
+setMode(start);
+</script>
+</body>
+</html>

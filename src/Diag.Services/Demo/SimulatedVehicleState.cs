@@ -11,7 +11,8 @@ namespace Diag.Services.Demo;
 public sealed class SimulatedVehicleState(double volts, bool engineRunning, bool resetWorks = true, bool cbsAvailable = true)
     : IBatteryVoltageSource, IIgnitionStateSource, ICbsSource
 {
-    private static readonly IReadOnlyList<CbsItem> BeforeReset = [new CbsItem("Test item A", 1500, 60), new CbsItem("Test item B", 9000, 300)];
+    /// <summary>The demo car's service values before a reset (made up).</summary>
+    public static readonly IReadOnlyList<CbsItem> BeforeReset = [new CbsItem("Test item A", 1500, 60), new CbsItem("Test item B", 9000, 300)];
     private static readonly IReadOnlyList<CbsItem> AfterReset = [new CbsItem("Test item A", 30000, 730), new CbsItem("Test item B", 9000, 300)];
 
     private int _cbsReads;

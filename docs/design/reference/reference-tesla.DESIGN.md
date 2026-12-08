@@ -1,3 +1,5 @@
+Inspiration only. Do not copy brand names, logos or the look.
+
 # Design System Inspired by Tesla
 
 ## 1. Visual Theme & Atmosphere

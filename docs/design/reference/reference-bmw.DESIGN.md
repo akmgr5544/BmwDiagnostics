@@ -268,6 +268,9 @@ components:
     padding: 64px
 ---
 
+Inspiration only. Do not copy brand names, logos or the look.
+
+
 ## Overview
 
 BMW's corporate site carries a far more **measured, corporate-automotive** interface than its motorsport-bombastic cousin BMW M. The atmosphere is light: `{colors.canvas}` (#ffffff) is the base surface, `{colors.surface-card}` (#fafafa) carries the soft-grey card plates, and dark navy `{colors.surface-dark}` (#1a2129) appears only inside hero bands — one per page, framing the lead model render.

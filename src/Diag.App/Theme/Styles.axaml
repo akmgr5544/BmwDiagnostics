@@ -1,0 +1,259 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="using:Diag.App.Theme">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+  </Style>
+
+  <!-- A card: white surface, 1 px border, 16 px corners, 24 px padding (from the mockups). -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="24" />
+  </Style>
+
+  <!-- A pill: fully rounded label. Add one of ok, warn, stop, info for the colour. -->
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="10,3" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
+  </Style>
+  <Style Selector="Border.pill.ok">
+    <Setter Property="Background" Value="{DynamicResource Brush.OkSoft}" />
+  </Style>
+  <Style Selector="Border.pill.warn">
+    <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}" />
+  </Style>
+  <Style Selector="Border.pill.stop">
+    <Setter Property="Background" Value="{DynamicResource Brush.StopSoft}" />
+  </Style>
+  <Style Selector="Border.pill.info">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+  </Style>
+
+  <!--
+    Buttons. Kind: primary, secondary, quiet, danger. Size: regular (default, 44 high) or add `compact` (36 high).
+    The template is ours (Fluent's is replaced) so we control every state:
+      - Face: fill, border, corner radius and the shadow (secondary only).
+      - Veil: a black overlay on top of the face. Hover and pressed darken it by one step with a plain opacity
+        change, which works the same on every fill in both themes.
+      - Ring: the focus ring. It sits 4 px outside the face (2 px gap + 2 px line), so it needs no layout
+        room; the button's own bounds stay 44 / 36 high. Shown on keyboard focus only (:focus-visible).
+    Disabled never uses Opacity on the button: each kind gets its own readable colours.
+    ButtonIcon.Key shows an 18 px icon left of the content with an 8 px gap; the text column is a star column,
+    so a long label ellipsizes instead of running under the icon.
+  -->
+  <Style Selector="Button.primary, Button.secondary, Button.quiet, Button.danger">
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="20,0" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="Ring" Margin="-4" CornerRadius="16" BorderThickness="2" BorderBrush="Transparent" IsHitTestVisible="False" />
+          <Border Name="Face"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Grid.Styles>
+                <Style Selector="TextBlock">
+                  <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                </Style>
+              </Grid.Styles>
+              <theme:Icon x:CompileBindings="True" x:DataType="Button" Size="18" Margin="0,0,8,0" VerticalAlignment="Center"
+                    Foreground="{TemplateBinding Foreground}"
+                    Key="{Binding (theme:ButtonIcon.Key), RelativeSource={RelativeSource TemplatedParent}}"
+                    IsVisible="{Binding (theme:ButtonIcon.Key), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ContentPresenter Name="Content" Grid.Column="1"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+            </Grid>
+          </Border>
+          <Border Name="Veil" Background="Black" Opacity="0" IsHitTestVisible="False" CornerRadius="{TemplateBinding CornerRadius}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.compact">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="14,0" />
+  </Style>
+  <Style Selector="Button:focus-visible /template/ Border#Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+
+  <!-- primary -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.1" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.2" />
+  </Style>
+
+  <!-- secondary -->
+  <Style Selector="Button.secondary">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+  </Style>
+  <Style Selector="Button.secondary /template/ Border#Face">
+    <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Button}" />
+  </Style>
+  <Style Selector="Button.secondary:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+  <Style Selector="Button.secondary:pressed /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.06" />
+  </Style>
+
+  <!-- quiet -->
+  <Style Selector="Button.quiet">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+  <Style Selector="Button.quiet:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+  </Style>
+  <Style Selector="Button.quiet:pressed /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.06" />
+  </Style>
+
+  <!-- danger -->
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource Brush.StopFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.1" />
+  </Style>
+  <Style Selector="Button.danger:pressed /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.2" />
+  </Style>
+
+  <!--
+    card: a full-width secondary-style button (surface, 1.5 px strong outline, radius 12, button shadow, 8 px padding) whose content
+    is laid out by the caller, so long text can trim and a trailing icon stays visible. Same Veil and focus ring as the other kinds.
+  -->
+  <Style Selector="Button.card">
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="Ring" Margin="-4" CornerRadius="16" BorderThickness="2" BorderBrush="Transparent" IsHitTestVisible="False" />
+          <Border Name="Face" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.BorderStrong}"
+                  BorderThickness="1.5" CornerRadius="12" Padding="{TemplateBinding Padding}"
+                  BoxShadow="{DynamicResource Shadow.Button}">
+            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+          </Border>
+          <Border Name="Veil" Background="Black" Opacity="0" IsHitTestVisible="False" CornerRadius="12" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.card:focus-visible /template/ Border#Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+  <Style Selector="Button.card:pointerover /template/ Border#Face">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+  <Style Selector="Button.card:pressed /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0.06" />
+  </Style>
+  <Style Selector="Button.card:disabled /template/ Border#Face">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.card:disabled /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+
+  <!--
+    Disabled (declared last so it wins over hover and pressed). Secondary: page fill, border, MutedDisabled label.
+    Primary and danger: Brush.Border fill; the label is Brush.Muted there because MutedDisabled on Brush.Border
+    is only 4.1:1 (light) / 4.3:1 (dark); Muted is 4.8:1 / 5.2:1.
+  -->
+  <Style Selector="Button.primary:disabled, Button.danger:disabled">
+    <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+  </Style>
+  <Style Selector="Button.secondary:disabled">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.MutedDisabled}" />
+  </Style>
+  <Style Selector="Button.quiet:disabled">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.MutedDisabled}" />
+  </Style>
+  <Style Selector="Button.secondary:disabled /template/ Border#Face">
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ Border#Veil, Button.secondary:disabled /template/ Border#Veil, Button.quiet:disabled /template/ Border#Veil, Button.danger:disabled /template/ Border#Veil">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+
+  <!-- The car card menu: a soft surface card, rows with 12/10 padding and radius 8. Our own MenuItem template with its own part names, because Fluent
+       styles (hover, selected) paint the label colour of parts named PART_HeaderPresenter on top of the one we set. -->
+  <Style Selector="MenuFlyoutPresenter.cardmenu">
+    <Setter Property="MinWidth" Value="200" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.cardmenu /template/ Border">
+    <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Button}" />
+  </Style>
+  <Style Selector="MenuItem.cardmenu">
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Row" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="Auto,*">
+            <ContentPresenter Name="IconSlot" Content="{TemplateBinding Icon}" Margin="0,0,10,0" VerticalAlignment="Center" />
+            <ContentPresenter Name="HeaderText" Grid.Column="1" Content="{TemplateBinding Header}"
+                              Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="MenuItem.cardmenu:pointerover /template/ Border#Row, MenuItem.cardmenu:selected /template/ Border#Row">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+  </Style>
+  <Style Selector="MenuItem.cardmenu.details:pointerover /template/ Border#Row, MenuItem.cardmenu.details:selected /template/ Border#Row">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+</Styles>

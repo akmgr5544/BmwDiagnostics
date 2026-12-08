@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Diag.App</RootNamespace>
+    <!-- Bindings are checked when the app is built, not when it runs. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diag.Services\Diag.Services.csproj" />
+    <ProjectReference Include="..\Diag.Knowledge\Diag.Knowledge.csproj" />
+    <ProjectReference Include="..\Diag.Protocols\Diag.Protocols.csproj" />
+    <ProjectReference Include="..\Diag.Transports\Diag.Transports.csproj" />
+    <ProjectReference Include="..\Diag.Simulator\Diag.Simulator.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shipped knowledge packs, next to the executable as knowledge/** (as the CLI does). -->
+    <None Include="..\..\knowledge\**\*" LinkBase="knowledge" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Diag.App.Tests" />
+  </ItemGroup>
+
+</Project>

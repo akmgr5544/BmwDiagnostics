@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Diag.App.Resources"
+             xmlns:theme="using:Diag.App.Theme"
+             xmlns:vm="using:Diag.App.Features.Overview"
+             x:Class="Diag.App.Features.Overview.OverviewView"
+             x:DataType="vm:OverviewViewModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="40,40,40,32" Spacing="{DynamicResource Space.5}">
+
+      <StackPanel Spacing="{DynamicResource Space.1}">
+        <TextBlock Text="{res:Text Overview.Eyebrow}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" />
+        <TextBlock Text="{Binding HeaderTitle}" FontSize="30" FontWeight="Bold" />
+        <TextBlock Text="{Binding HeaderText}" FontSize="14" Foreground="{DynamicResource Brush.Muted}" />
+      </StackPanel>
+
+      <!-- Hero -->
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.6}">
+          <StackPanel Spacing="{DynamicResource Space.2}" MaxWidth="560" HorizontalAlignment="Left">
+            <TextBlock Text="{res:Text Overview.Hero.Title}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Text="{res:Text Overview.Hero.Body}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+            <TextBlock Text="{Binding LastCheckText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="primary" theme:ButtonIcon.Key="Play" VerticalAlignment="Center" MaxWidth="320"
+                  Content="{Binding RunHealthCheck.Title}" IsEnabled="{Binding RunHealthCheck.IsEnabled}"
+                  ToolTip.Tip="{Binding RunHealthCheck.Note}" />
+        </Grid>
+      </Border>
+
+      <!-- Three cards -->
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{DynamicResource Space.5}">
+        <Border Grid.Column="0" Classes="card" VerticalAlignment="Stretch">
+          <StackPanel Spacing="{DynamicResource Space.3}">
+            <Border Width="40" Height="40" CornerRadius="12" HorizontalAlignment="Left" Background="{DynamicResource Brush.WarnSoft}">
+              <theme:Icon Key="TriangleAlert" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Warn}" />
+            </Border>
+            <StackPanel Spacing="{DynamicResource Space.1}">
+              <TextBlock Text="{res:Text Overview.Card.Problems}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" />
+              <TextBlock Text="{Binding ProblemsCardText}" FontSize="18" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ProblemsDetailText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}"
+                         IsVisible="{Binding ProblemsDetailText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card" VerticalAlignment="Stretch">
+          <StackPanel Spacing="{DynamicResource Space.3}">
+            <Border Width="40" Height="40" CornerRadius="12" HorizontalAlignment="Left" Background="{DynamicResource Brush.AccentSoft}">
+              <theme:Icon Key="Droplet" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+            </Border>
+            <StackPanel Spacing="{DynamicResource Space.1}">
+              <TextBlock Text="{res:Text Overview.Card.NextService}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" />
+              <TextBlock Text="{Binding NextServiceText}" FontSize="18" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Stretch">
+          <StackPanel Spacing="{DynamicResource Space.3}">
+            <Border Width="40" Height="40" CornerRadius="12" HorizontalAlignment="Left" Background="{DynamicResource Brush.OkSoft}">
+              <theme:Icon Key="BatteryMedium" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Ok}" />
+            </Border>
+            <StackPanel Spacing="{DynamicResource Space.1}">
+              <TextBlock Text="{res:Text Overview.Card.Battery}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" />
+              <TextBlock Text="{Binding BatteryText}" FontSize="18" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Quick actions (all off in this step of the build) -->
+      <StackPanel Spacing="{DynamicResource Space.3}">
+        <TextBlock Text="{res:Text Overview.QuickActions}" FontSize="15" />
+        <WrapPanel Orientation="Horizontal" ItemSpacing="{DynamicResource Space.3}" LineSpacing="{DynamicResource Space.3}">
+          <Button Classes="secondary" theme:ButtonIcon.Key="Eraser" Content="{Binding ClearFaultCodes.Title}" IsEnabled="{Binding ClearFaultCodes.IsEnabled}" ToolTip.Tip="{Binding ClearFaultCodes.Note}" />
+          <Button Classes="secondary" theme:ButtonIcon.Key="RotateCcw" Content="{Binding ResetServiceReminder.Title}" IsEnabled="{Binding ResetServiceReminder.IsEnabled}" ToolTip.Tip="{Binding ResetServiceReminder.Note}" />
+          <Button Classes="secondary" theme:ButtonIcon.Key="BatteryCharging" Content="{Binding RegisterBattery.Title}" IsEnabled="{Binding RegisterBattery.IsEnabled}" ToolTip.Tip="{Binding RegisterBattery.Note}" />
+        </WrapPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

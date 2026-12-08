@@ -1,0 +1,24 @@
+<!-- Kept in step with docs/design/tokens.json (the exported mockup values) by hand; ThemeTests checks the names and values. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Brush.Bg" Color="#0F1217" />
+  <SolidColorBrush x:Key="Brush.Surface" Color="#171B22" />
+  <SolidColorBrush x:Key="Brush.Border" Color="#2A303A" />
+  <SolidColorBrush x:Key="Brush.Text" Color="#E8EBF0" />
+  <SolidColorBrush x:Key="Brush.Muted" Color="#9AA3B2" />
+  <SolidColorBrush x:Key="Brush.Accent" Color="#6A8FF7" />
+  <SolidColorBrush x:Key="Brush.AccentSoft" Color="#1C2742" />
+  <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="Brush.Ok" Color="#3CC47C" />
+  <SolidColorBrush x:Key="Brush.OkSoft" Color="#14301F" />
+  <SolidColorBrush x:Key="Brush.Warn" Color="#E6A93A" />
+  <SolidColorBrush x:Key="Brush.WarnSoft" Color="#33270F" />
+  <SolidColorBrush x:Key="Brush.Stop" Color="#F06A6A" />
+  <SolidColorBrush x:Key="Brush.StopSoft" Color="#3A1A1A" />
+  <SolidColorBrush x:Key="Brush.AccentFill" Color="#3F66E0" />
+  <SolidColorBrush x:Key="Brush.MutedDisabled" Color="#8A93A2" />
+  <SolidColorBrush x:Key="Brush.BorderStrong" Color="#5D6776" />
+  <SolidColorBrush x:Key="Brush.StopFill" Color="#C84444" />
+  <!-- Hand-written (not generated from tokens.json): BoxShadow cannot take a brush resource, so the button shadow is its own theme resource. -->
+  <BoxShadows x:Key="Shadow.Button">0 1 2 0 #80000000</BoxShadows>
+</ResourceDictionary>

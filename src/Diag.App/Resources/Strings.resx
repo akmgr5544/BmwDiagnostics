@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- All user-facing text lives here, keyed by name (English now). Views read it with {res:Text Some.Key}. -->
+  <data name="App.Title" xml:space="preserve"><value>DriveCheck</value></data>
+  <data name="App.Independent" xml:space="preserve"><value>Independent software. Not affiliated with any car maker.</value></data>
+  <data name="Connect.FoundCar" xml:space="preserve"><value>VIN {0} · gateway {1}</value></data>
+  <data name="Connect.Eyebrow" xml:space="preserve"><value>GET STARTED</value></data>
+  <data name="Connect.Title" xml:space="preserve"><value>Connect your car</value></data>
+  <data name="Connect.Intro" xml:space="preserve"><value>Three quick steps. You only need the ENET cable and your car key.</value></data>
+  <data name="Connect.Step1.Title" xml:space="preserve"><value>Plug in the cable</value></data>
+  <data name="Connect.Step1.Body" xml:space="preserve"><value>The OBD port is under the dashboard, left of the steering column. Connect the other end to this computer.</value></data>
+  <data name="Connect.CableDetected" xml:space="preserve"><value>Cable detected · Ethernet adapter "{0}"</value></data>
+  <data name="Connect.NoCable" xml:space="preserve"><value>No Ethernet adapter found yet. Plug in the cable and the adapter.</value></data>
+  <data name="Connect.Step2.Title" xml:space="preserve"><value>Switch the ignition on</value></data>
+  <data name="Connect.Step2.Body" xml:space="preserve"><value>Press the start button once without touching the brake. The dashboard lights up, but the engine stays off.</value></data>
+  <data name="Connect.Step3.Title" xml:space="preserve"><value>Find your car</value></data>
+  <data name="Connect.Step3.Body" xml:space="preserve"><value>Look for a car on the cable. This only reads information.</value></data>
+  <data name="Connect.Search" xml:space="preserve"><value>Look for my car</value></data>
+  <data name="Connect.Searching" xml:space="preserve"><value>Looking for a car…</value></data>
+  <data name="Connect.Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Connect.Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Connect.TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Connect.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Connect.FoundTitle" xml:space="preserve"><value>Car found</value></data>
+  <data name="Connect.FoundNote" xml:space="preserve"><value>Not your car? Check the cable and search again.</value></data>
+  <data name="Connect.NoCar" xml:space="preserve"><value>No car found. Nothing was changed. Check that the ignition is on and the cable is pushed in, then search again.</value></data>
+  <data name="Connect.Failed" xml:space="preserve"><value>We couldn't connect to the car. Nothing was changed and the car is fine. Check that the cable is pushed in and the ignition is on, then try again.</value></data>
+  <data name="Connect.Hints.Title" xml:space="preserve"><value>No car found?</value></data>
+  <data name="Connect.Hint.Ignition" xml:space="preserve"><value>Is the ignition on? The dashboard should be lit.</value></data>
+  <data name="Connect.Hint.Cable" xml:space="preserve"><value>Is the cable pushed fully into the OBD port?</value></data>
+  <data name="Connect.Hint.Usb" xml:space="preserve"><value>Try a different USB port or adapter.</value></data>
+  <data name="Connect.Network.Title" xml:space="preserve"><value>Allow local network access</value></data>
+  <data name="Connect.Network.Body" xml:space="preserve"><value>Your computer may ask if DriveCheck can find devices on your local network. Choose Allow, because the car is reached over the cable like a small network.</value></data>
+  <data name="Connect.ReadOnly" xml:space="preserve"><value>Connecting only reads information. Nothing in the car changes.</value></data>
+  <data name="Connect.Demo.Title" xml:space="preserve"><value>No car handy?</value></data>
+  <data name="Connect.Demo.Body" xml:space="preserve"><value>Try a practice car inside the app. Nothing real is read or changed.</value></data>
+  <data name="Connect.Demo.Button" xml:space="preserve"><value>Start the demo car</value></data>
+  <data name="Overview.Eyebrow" xml:space="preserve"><value>YOUR CAR</value></data>
+  <data name="Overview.YourCar" xml:space="preserve"><value>Your car</value></data>
+  <data name="Overview.DemoCar" xml:space="preserve"><value>Demo car</value></data>
+  <data name="Overview.DemoNote" xml:space="preserve"><value>Made-up data for trying the app</value></data>
+  <data name="Overview.Hero.Title" xml:space="preserve"><value>Check your car's health</value></data>
+  <data name="Overview.Hero.Body" xml:space="preserve"><value>We'll ask every computer in your car if anything is wrong and explain it in plain words. It takes about a minute. Nothing in the car is changed.</value></data>
+  <data name="Overview.RunCheck" xml:space="preserve"><value>Run health check</value></data>
+  <data name="Overview.LastCheck" xml:space="preserve"><value>Last check: {0} · {1}</value></data>
+  <data name="Overview.LastCheck.None" xml:space="preserve"><value>No check yet</value></data>
+  <data name="Overview.LastCheck.Unavailable" xml:space="preserve"><value>Last check: not available</value></data>
+  <data name="Overview.Today" xml:space="preserve"><value>today</value></data>
+  <data name="Overview.Yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Overview.DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Overview.Problems.One" xml:space="preserve"><value>1 problem found</value></data>
+  <data name="Overview.Problems.Many" xml:space="preserve"><value>{0} problems found</value></data>
+  <data name="Overview.Problems.None" xml:space="preserve"><value>no problems found</value></data>
+  <data name="Overview.Problems.Incomplete" xml:space="preserve"><value>not every control unit was checked</value></data>
+  <data name="Overview.Problems.Detail.One" xml:space="preserve"><value>1 control unit checked</value></data>
+  <data name="Overview.Problems.Detail" xml:space="preserve"><value>{0} control units checked</value></data>
+  <data name="Overview.Card.Problems" xml:space="preserve"><value>Problems</value></data>
+  <data name="Overview.Card.NextService" xml:space="preserve"><value>Next service</value></data>
+  <data name="Overview.Card.Battery" xml:space="preserve"><value>Battery</value></data>
+  <data name="Overview.Attention.One" xml:space="preserve"><value>1 needs attention</value></data>
+  <data name="Overview.Attention.Many" xml:space="preserve"><value>{0} need attention</value></data>
+  <data name="Overview.NoProblems" xml:space="preserve"><value>No problems found</value></data>
+  <data name="Overview.NotEverything" xml:space="preserve"><value>Not every control unit was checked</value></data>
+  <data name="Overview.NotAvailable" xml:space="preserve"><value>Not available for this car yet.</value></data>
+  <data name="Overview.Battery" xml:space="preserve"><value>{0} V</value></data>
+  <data name="Overview.Service.Item" xml:space="preserve"><value>{0}: {1}, {2} days left</value></data>
+  <data name="Overview.DemoLabel" xml:space="preserve"><value> · demo value</value></data>
+  <data name="Overview.Distance.Km" xml:space="preserve"><value>{0} km</value></data>
+  <data name="Overview.Distance.Mi" xml:space="preserve"><value>{0} mi</value></data>
+  <data name="Overview.QuickActions" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="Overview.Action.Clear" xml:space="preserve"><value>Clear fault codes</value></data>
+  <data name="Overview.Action.Reset" xml:space="preserve"><value>Reset service reminder</value></data>
+  <data name="Overview.Action.Battery" xml:space="preserve"><value>Register new battery</value></data>
+  <data name="Overview.NotYet" xml:space="preserve"><value>Available in a later step of this build</value></data>
+  <data name="Overview.ComingLater" xml:space="preserve"><value>Coming later</value></data>
+  <data name="Nav.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav.HealthCheck" xml:space="preserve"><value>Health check</value></data>
+  <data name="Nav.Problems" xml:space="preserve"><value>Problems</value></data>
+  <data name="Nav.LiveData" xml:space="preserve"><value>Live data</value></data>
+  <data name="Nav.Service" xml:space="preserve"><value>Service</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav.NotYet" xml:space="preserve"><value>Available in a later step of this build</value></data>
+  <data name="Nav.ConnectFirst" xml:space="preserve"><value>Connect to a car first</value></data>
+  <data name="Shell.Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Shell.NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Shell.ConnectionMenu" xml:space="preserve"><value>Connection menu</value></data>
+  <data name="Shell.PressLook" xml:space="preserve"><value>Press Look for my car</value></data>
+  <data name="Shell.CableLine" xml:space="preserve"><value>ENET cable · {0}</value></data>
+  <data name="Shell.DemoLine" xml:space="preserve"><value>Demo car</value></data>
+  <data name="Shell.DemoBanner" xml:space="preserve"><value>DEMO · made-up data for trying the app. Nothing here comes from a real car.</value></data>
+  <data name="Shell.Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Close.Busy" xml:space="preserve"><value>A clear is in progress. Closing now stops before the next control unit. The unit being cleared right now may still finish. Stop anyway?</value></data>
+  <data name="Close.Yes" xml:space="preserve"><value>Stop and close</value></data>
+  <data name="Close.No" xml:space="preserve"><value>Keep going</value></data>
+</root>

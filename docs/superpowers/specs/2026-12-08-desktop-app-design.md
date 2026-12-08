@@ -41,7 +41,7 @@ Plans 01–03 built the engine: connect over ENET, read fault codes, explain the
 
 ## 3. Constraints
 
-- All constraints of the MVP spec §3 apply: clean-room, no BMW data or code, no bypassing BMW security. No BMW logos, roundel or the words "BMW" or "ISTA" in the product's branding (the mockup footer says "Independent software. Not affiliated with any car maker."; the design references under `docs/design/reference-*` are inspiration only).
+- All constraints of the MVP spec §3 apply: clean-room, no BMW data or code, no bypassing BMW security. No BMW logos, roundel or the words "BMW" or "ISTA" in the product's branding (the mockup footer says "Independent software. Not affiliated with any car maker."; the design references under `docs/design/reference/reference-*` are inspiration only).
 - **.NET 10, Avalonia 12.2.1** (the newest stable; owner's choice on 2026-12-08, replacing "Avalonia 11"), MVVM with **CommunityToolkit.Mvvm**, **Microsoft.Extensions.DependencyInjection** (already used by the CLI). New third-party packages need a `third_party_licenses/` entry.
 - **Layering (MVP spec §5):** the app depends on `Diag.Services`, `Diag.Knowledge`, `Diag.Protocols`, `Diag.Transports` and, for the demo car, `Diag.Simulator`; nothing depends on the app, and the app does **not** reference `Diag.Cli`. The app talks to the car **in-process** through those libraries, no separate engine. Code the app and the CLI both need moves out of the CLI first (§5.9).
 - **No git commands by the AI** unless the owner asks (`CLAUDE.md`).

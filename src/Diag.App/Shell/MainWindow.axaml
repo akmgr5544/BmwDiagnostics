@@ -1,0 +1,134 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Diag.App.Resources"
+        xmlns:shell="using:Diag.App.Shell"
+        xmlns:theme="using:Diag.App.Theme"
+        x:Class="Diag.App.Shell.MainWindow"
+        x:DataType="shell:ShellViewModel"
+        Title="{res:Text App.Title}"
+        Width="1280" Height="800" MinWidth="1000" MinHeight="640">
+
+  <Window.Resources>
+    <!-- Icon square, name and status line of the car card (the chevron is added by the button). -->
+    <DataTemplate x:Key="CarCardBody" x:DataType="shell:ShellViewModel">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Width="32" Height="32" CornerRadius="8" Margin="0,0,12,0" VerticalAlignment="Center" Classes.connected="{Binding IsConnected}">
+          <Border.Styles>
+            <Style Selector="Border">
+              <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}" />
+              <Style Selector="^ theme|Icon">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+              </Style>
+            </Style>
+            <Style Selector="Border.connected">
+              <Setter Property="Background" Value="{DynamicResource Brush.OkSoft}" />
+              <Style Selector="^ theme|Icon">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
+              </Style>
+            </Style>
+          </Border.Styles>
+          <theme:Icon Key="Car" Size="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{DynamicResource Space.1}">
+          <TextBlock Name="CarCardName" Text="{Binding CarName}" FontSize="14" FontWeight="Medium"
+                     TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text}" />
+          <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.2}">
+            <Ellipse Name="CarCardDot" Width="8" Height="8" VerticalAlignment="Center" Classes.connected="{Binding IsConnected}">
+              <Ellipse.Styles>
+                <Style Selector="Ellipse">
+                  <Setter Property="Fill" Value="{DynamicResource Brush.Warn}" />
+                </Style>
+                <Style Selector="Ellipse.connected">
+                  <Setter Property="Fill" Value="{DynamicResource Brush.Ok}" />
+                </Style>
+              </Ellipse.Styles>
+            </Ellipse>
+            <TextBlock Text="{Binding CardLine}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Muted}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
+
+
+  <Grid ColumnDefinitions="240,*">
+
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="24">
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="{DynamicResource Space.3}" Margin="0,0,0,16">
+          <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource Brush.AccentFill}">
+            <theme:Icon Name="LogoIcon" Key="Activity" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Foreground="{DynamicResource Brush.OnAccent}" />
+          </Border>
+          <TextBlock Text="{res:Text App.Title}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Car card: a button with a menu when a car is connected, a plain box when not. -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+          <Button Name="CarCard" Classes="card" AutomationProperties.Name="{res:Text Shell.ConnectionMenu}" IsVisible="{Binding IsConnected}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft" VerticalOffset="8" FlyoutPresenterClasses="cardmenu">
+                <MenuItem Classes="cardmenu details" Header="{Binding StatusText}" Focusable="False" IsHitTestVisible="False"
+                          Foreground="{DynamicResource Brush.Muted}" />
+                <MenuItem Classes="cardmenu" Header="{res:Text Shell.Disconnect}" Command="{Binding DisconnectCommand}"
+                          Foreground="{DynamicResource Brush.Stop}">
+                  <MenuItem.Icon>
+                    <theme:Icon Key="Unplug" Size="18" Foreground="{DynamicResource Brush.Stop}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+              </MenuFlyout>
+            </Button.Flyout>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ContentControl Grid.ColumnSpan="2" Content="{Binding}" ContentTemplate="{StaticResource CarCardBody}" />
+              <theme:Icon Name="CarCardChevron" Grid.Column="2" Key="ChevronDown" Size="18" Margin="8,0,4,0" VerticalAlignment="Center"
+                          Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding IsConnected}" />
+            </Grid>
+          </Button>
+          <Border Name="CarCardIdle" IsVisible="{Binding !IsConnected}" Padding="8" CornerRadius="12"
+                  Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1.5">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CarCardBody}" />
+          </Border>
+        </Grid>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{res:Text App.Independent}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" Background="Transparent" Padding="0">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="shell:NavigationItem">
+              <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+              <Setter Property="Padding" Value="12,12" />
+              <Setter Property="CornerRadius" Value="12" />
+              <Setter Property="ToolTip.Tip" Value="{Binding Note}" />
+            </Style>
+            <Style Selector="ListBoxItem:disabled /template/ ContentPresenter">
+              <Setter Property="Foreground" Value="{DynamicResource Brush.MutedDisabled}" />
+            </Style>
+            <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+              <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="shell:NavigationItem">
+              <Grid ColumnDefinitions="Auto,*">
+                <theme:Icon Key="{Binding IconKey}" Size="18" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="15" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Main area -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" IsVisible="{Binding IsDemo}" Background="{DynamicResource Brush.WarnSoft}" Padding="16,12">
+        <TextBlock Text="{res:Text Shell.DemoBanner}" FontWeight="Medium" Foreground="{DynamicResource Brush.Warn}" />
+      </Border>
+      <ContentControl Grid.Row="1" Content="{Binding Current}" />
+    </Grid>
+  </Grid>
+</Window>

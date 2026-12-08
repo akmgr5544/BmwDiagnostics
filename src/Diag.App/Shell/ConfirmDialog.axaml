@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Diag.App.Resources"
+        x:Class="Diag.App.Shell.ConfirmDialog"
+        Title="{res:Text App.Title}"
+        Width="460" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="{DynamicResource Space.5}">
+    <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="15" />
+    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+      <Button x:Name="NoButton" Classes="secondary" Content="{res:Text Close.No}" />
+      <Button x:Name="YesButton" Classes="primary" Content="{res:Text Close.Yes}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

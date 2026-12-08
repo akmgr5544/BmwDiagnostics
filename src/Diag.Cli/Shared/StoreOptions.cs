@@ -1,4 +1,5 @@
 using System.CommandLine;
+using Diag.Services.Storage;
 
 namespace Diag.Cli.Shared;
 
@@ -13,5 +14,5 @@ internal sealed class StoreOptions
     public void AddTo(Command command) => command.Options.Add(DataDir);
 
     public string Read(ParseResult parse) =>
-        parse.GetValue(DataDir) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Diag");
+        parse.GetValue(DataDir) ?? DataFolders.Default();
 }

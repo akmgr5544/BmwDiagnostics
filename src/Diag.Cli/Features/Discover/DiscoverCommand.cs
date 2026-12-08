@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using Diag.Cli.Shared;
 using Diag.Protocols.Hsfz;
+using Diag.Services.Demo;
 using Diag.Transports.Enet;
 
 namespace Diag.Cli.Features.Discover;

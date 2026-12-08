@@ -1,10 +1,9 @@
-using Diag.Knowledge.Loading;
 using Diag.Knowledge.Model;
 
-namespace Diag.Cli.Shared;
+namespace Diag.Knowledge.Loading;
 
 /// <summary>Where knowledge packs come from.</summary>
-internal interface IKnowledgePackSource
+public interface IKnowledgePackSource
 {
     /// <summary>Loads and validates a pack; throws <see cref="Diag.Knowledge.Exceptions.KnowledgePackException"/> listing every problem.</summary>
     KnowledgePack Load(string directory);
@@ -14,7 +13,7 @@ internal interface IKnowledgePackSource
 }
 
 /// <summary>Packs from disk, with the shipped ones in <c>&lt;app&gt;/knowledge/</c>.</summary>
-internal sealed class KnowledgePackSource : IKnowledgePackSource
+public sealed class KnowledgePackSource : IKnowledgePackSource
 {
     public KnowledgePack Load(string directory) => KnowledgePackLoader.Load(directory);
 

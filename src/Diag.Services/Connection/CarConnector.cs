@@ -1,13 +1,14 @@
 using System.Net;
+using Diag.Services.Demo;
 using Diag.Transports.Enet;
 
-namespace Diag.Cli.Shared;
+namespace Diag.Services.Connection;
 
 /// <summary>Which car to talk to: the simulator, a known gateway address, or (neither) the first car discovery finds.</summary>
-internal sealed record CarTarget(bool Simulated, string? Host, int Port, byte TesterAddress);
+public sealed record CarTarget(bool Simulated, string? Host, int Port, byte TesterAddress);
 
 /// <summary>A session to a car, its gateway address, and the simulator behind it when <c>--sim</c> is used.</summary>
-internal sealed class CarConnection(DiagSession session, byte gatewayAddress, IAsyncDisposable? simulator = null) : IAsyncDisposable
+public sealed class CarConnection(DiagSession session, byte gatewayAddress, IAsyncDisposable? simulator = null) : IAsyncDisposable
 {
     public DiagSession Session { get; } = session;
 
@@ -24,7 +25,7 @@ internal sealed class CarConnection(DiagSession session, byte gatewayAddress, IA
 }
 
 /// <summary>Turns a <see cref="CarTarget"/> into an open connection: starts the simulator, connects to a host, or discovers.</summary>
-internal sealed class CarConnector(IDiagSessionFactory sessions)
+public sealed class CarConnector(IDiagSessionFactory sessions)
 {
     public const byte DefaultGatewayAddress = 0x10;
     private static readonly TimeSpan DiscoveryTimeout = TimeSpan.FromSeconds(3);

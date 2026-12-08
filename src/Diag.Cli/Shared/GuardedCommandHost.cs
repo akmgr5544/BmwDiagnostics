@@ -2,6 +2,7 @@ using System.CommandLine;
 using Diag.Protocols.Uds;
 using Diag.Services.Actions;
 using Diag.Services.CbsReset;
+using Diag.Services.Connection;
 using Diag.Services.Providers;
 using Diag.Services.Safety;
 using Diag.Services.Storage;

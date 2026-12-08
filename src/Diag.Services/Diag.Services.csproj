@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Diag.Protocols\Diag.Protocols.csproj" />
     <ProjectReference Include="..\Diag.Knowledge\Diag.Knowledge.csproj" />
+    <ProjectReference Include="..\Diag.Transports\Diag.Transports.csproj" />
+    <ProjectReference Include="..\Diag.Simulator\Diag.Simulator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

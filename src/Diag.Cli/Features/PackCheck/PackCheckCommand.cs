@@ -1,6 +1,7 @@
 using System.CommandLine;
 using Diag.Cli.Shared;
 using Diag.Knowledge.Exceptions;
+using Diag.Knowledge.Loading;
 
 namespace Diag.Cli.Features.PackCheck;
 

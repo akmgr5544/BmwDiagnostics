@@ -6,6 +6,9 @@ using Diag.Cli.Features.Scan;
 using Diag.Cli.Features.Snapshots;
 using Diag.Cli.Features.Vin;
 using Diag.Cli.Shared;
+using Diag.Knowledge.Loading;
+using Diag.Services.Connection;
+using Diag.Services.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Diag.Cli;

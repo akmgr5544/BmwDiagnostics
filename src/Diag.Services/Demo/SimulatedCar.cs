@@ -1,14 +1,14 @@
 using Diag.Protocols.Uds;
 using Diag.Simulator;
 
-namespace Diag.Cli.Shared;
+namespace Diag.Services.Demo;
 
 /// <summary>
 /// The fake car behind <c>--sim</c>; it matches the demo pack and the approved mockups (made-up data).
 /// Engine computer 0x12 has an active fault, body computer 0x40 a stored one, and the optional
 /// rear-seat entertainment 0x63 never answers.
 /// </summary>
-internal static class SimulatedCar
+public static class SimulatedCar
 {
     public const string Vin = "WBA00000000000001";
     public const byte GatewayAddress = 0x10;

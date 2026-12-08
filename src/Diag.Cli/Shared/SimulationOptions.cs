@@ -1,5 +1,6 @@
 using System.CommandLine;
 using System.Globalization;
+using Diag.Services.Demo;
 
 namespace Diag.Cli.Shared;
 

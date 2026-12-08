@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Globalization;
 using Diag.Protocols.Hsfz;
 using Diag.Protocols.Uds;
+using Diag.Services.Connection;
 using Diag.Transports.Enet;
 
 namespace Diag.Cli.Shared;
@@ -37,11 +38,4 @@ internal static class HexAddress
         byte.TryParse(text.Replace("0x", "", StringComparison.OrdinalIgnoreCase), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value)
             ? value
             : throw new FormatException($"'{text}' is not a valid hex address (expected something like F4).");
-}
-
-internal static class CommunicationErrors
-{
-    /// <summary>Errors that end a command with exit code 3 and a plain message (no stack trace).</summary>
-    public static bool IsCommunicationError(Exception ex) =>
-        ex is HsfzException or UdsNegativeResponseException or TimeoutException or FormatException;
 }

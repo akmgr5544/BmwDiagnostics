@@ -1,5 +1,6 @@
 using System.CommandLine;
 using Diag.Cli.Shared;
+using Diag.Services.Connection;
 using Diag.Services.HealthCheck;
 
 namespace Diag.Cli.Features.Scan;

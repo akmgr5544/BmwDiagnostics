@@ -9,6 +9,9 @@ internal sealed class ConsolePrompt(CliConsole console) : IActionPrompt
 {
     private int _step;
 
+    // The terminal keeps its output as it was: refusals and questions already say everything, so the check list isn't printed.
+    public Task ShowChecksAsync(GuardResult check, CancellationToken ct) => Task.CompletedTask;
+
     public async Task<bool> ConfirmAsync(ActionSummary summary, CancellationToken ct)
     {
         await console.Out.WriteLineAsync(summary.Title);

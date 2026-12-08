@@ -1,4 +1,5 @@
 using Diag.Knowledge.Exceptions;
+using Diag.Knowledge.Loading;
 using Diag.Knowledge.Model;
 
 namespace Diag.Cli.Shared;

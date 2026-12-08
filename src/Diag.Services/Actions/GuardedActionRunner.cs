@@ -40,6 +40,9 @@ public sealed class GuardedActionRunner(
                 return Stopped<T>(RunStatus.CouldNotRecord, CannotRecord);
             }
 
+            // Shown before a refusal is returned and before any question, so a screen can show every check at once.
+            await prompt.ShowChecksAsync(check, ct);
+
             if (check.IsRefused)
             {
                 await TryLogAsync(action, LogStep.Result, "Refused: " + string.Join(" ", check.Refusals), ct);

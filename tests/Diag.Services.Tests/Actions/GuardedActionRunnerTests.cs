@@ -111,6 +111,42 @@ public class GuardedActionRunnerTests
     }
 
     [Fact]
+    public async Task ShowChecks_IsCalledOnceWithTheGuardResult()
+    {
+        var h = Build();
+
+        await h.Runner.RunAsync(new TestAction(), Ct());
+
+        var shown = Assert.Single(h.Prompt.ChecksShown);
+        Assert.Contains("Battery 12.6 V", shown.Measured);
+        Assert.False(shown.IsRefused);
+    }
+
+    [Fact]
+    public async Task ShowChecks_IsCalledBeforeARefusal()
+    {
+        var h = Build(volts: 11.0);
+
+        var result = await h.Runner.RunAsync(new TestAction(), Ct());
+
+        Assert.Equal(RunStatus.RefusedUnsafe, result.Status);
+        var shown = Assert.Single(h.Prompt.ChecksShown);
+        Assert.Single(shown.Refusals);
+    }
+
+    [Fact]
+    public async Task ShowChecks_IsCalledBeforeTheOwnerQuestions()
+    {
+        var h = Build(volts: null);
+
+        await h.Runner.RunAsync(new TestAction(), Ct());
+
+        var shown = Assert.Single(h.Prompt.ChecksShown);
+        Assert.Equal("charger", Assert.Single(shown.FactsToConfirm).Key);
+        Assert.Equal(["checks", "fact:charger", "summary"], h.Prompt.Events);
+    }
+
+    [Fact]
     public async Task Summary_LogsTheTitleButNotTheLines()
     {
         // The lines shown to the owner may name fault codes; the audit log must never hold them.

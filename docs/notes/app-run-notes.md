@@ -1,4 +1,4 @@
-# Running the desktop app (plan 04-1)
+# Running the desktop app (plans 04-1 and 04-2)
 
 ## Run it
 
@@ -28,11 +28,17 @@ CLI's `settings.json`). A missing or broken settings file never stops the app: t
 ## What works in this step, and what is still off
 
 Works: Connect (demo or a real car), Overview, the sidebar with the connection box, light and dark theme (set in
-`app-settings.json`: `"theme": "Light" | "Dark" | "System"`), the DEMO banner, Disconnect (closes the car file).
+`app-settings.json`: `"theme": "Light" | "Dark" | "System"`), the DEMO banner, Disconnect (closes the car file), and (plan 04-2) the
+**Health check**: Run health check from the Overview or the sidebar, a progress bar with Cancel, the report (screen 03), the
+Problem detail (screen 04) with Back, Save report (plain text file) and Copy for mechanic, and the last-check line on the Overview.
+Problems in the sidebar opens the latest report once one exists. The check is read only and looks at every address.
+Closing the window during a check asks first.
 
-Still off, shown disabled with a note: **Run health check**, **Clear fault codes**, **Reset service reminder** and the sidebar
-items Health check, Problems, Service and Settings. They arrive in plans 04-2 to 04-4 (not written yet). **Register new battery**
-is "Coming later". On a real car the Overview shows "Not available for this car yet." for battery and next service, because no
+Still off, shown disabled with a note: **Clear fault codes** and **Clear this code** ("Arrives with the clear flow", plan 04-3),
+**Reset service reminder**, and the sidebar items Live data, Service and Settings (later plans). Problems stays disabled with
+"Run a health check first" until a report exists. **Register new battery** is "Coming later". Not available yet (the engine can't
+read them): times seen, first seen and last seen on the Problem detail show "Not available yet"; car year, model and kilometres
+are not shown. On a real car the Overview shows "Not available for this car yet." for battery and next service, because no
 verified way to read them exists yet.
 
 ## First real-car session with the app (checklist)
@@ -43,11 +49,14 @@ verified way to read them exists yet.
 3. Disconnect, then close the window. Expect: no error, the car's file in `cars/` can be opened again by the CLI
    (`diag snapshots list`).
 4. If no car is found: try the three hints on screen, and the local network permission note above.
+5. Health check (read only): press Run health check. Expect about 40 to 50 seconds with every address checked ("Checking unit N of
+   M"), Cancel stopping it at once with "The check was stopped" and no report, and nothing written to the car. After it finishes:
+   the report, a fault row opens the Problem detail, Back returns, Save report writes a text file with the masked VIN only.
 
 ## Known limits of this step
 
 - The adapter name on the Connect screen is the system name (like `en8`), not the name from System Settings.
-- Closing the window asks first only when an operation is running; no operation exists yet in this step, so it never asks today.
+- Closing the window asks first only when an operation is running (today: a health check).
 
 ## Look and feel (design system, plan 05)
 

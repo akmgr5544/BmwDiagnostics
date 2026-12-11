@@ -9,6 +9,17 @@ namespace Diag.App.Shell;
 /// </summary>
 public sealed class CloseGuard(IOperationTracker tracker, IDialogService dialogs)
 {
-    public Task<bool> CanCloseAsync() =>
-        tracker.IsBusy ? dialogs.ConfirmAsync(Text.Get("Close.Busy")) : Task.FromResult(true);
+    /// <summary>The description the health check gives its operation; it selects the scan wording.</summary>
+    public const string HealthCheckOperation = "health check";
+
+    public Task<bool> CanCloseAsync()
+    {
+        if (!tracker.IsBusy)
+        {
+            return Task.FromResult(true);
+        }
+
+        var key = tracker.CurrentDescription == HealthCheckOperation ? "Close.BusyCheck" : "Close.Busy";
+        return dialogs.ConfirmAsync(Text.Get(key));
+    }
 }

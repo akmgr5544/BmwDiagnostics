@@ -12,9 +12,11 @@ public partial class MainWindow : Window
     /// <summary>For the XAML previewer only; the app creates the window with the constructor below.</summary>
     public MainWindow() => InitializeComponent();
 
-    public MainWindow(ShellViewModel shell, IOperationTracker tracker)
+    public MainWindow(ShellViewModel shell, IOperationTracker tracker, WindowFileSaver fileSaver, WindowClipboardService clipboard)
         : this()
     {
+        fileSaver.Attach(this);
+        clipboard.Attach(this);
         Attach(shell, new CloseGuard(tracker, new WindowDialogService(this)));
     }
 

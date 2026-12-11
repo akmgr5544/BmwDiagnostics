@@ -76,6 +76,9 @@ public sealed class AppSession : IAsyncDisposable
     /// <summary>The folder this session's car file lives in (the demo folder for the demo car).</summary>
     public string DataFolder { get; }
 
+    /// <summary>True once <see cref="DisposeAsync"/> has been called: the connection and the car's data file must no longer be used.</summary>
+    public bool IsClosed => Volatile.Read(ref _disposed);
+
     public async ValueTask DisposeAsync()
     {
         if (_disposed)

@@ -85,6 +85,7 @@
   <data name="Nav.Service" xml:space="preserve"><value>Service</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Nav.NotYet" xml:space="preserve"><value>Available in a later step of this build</value></data>
+  <data name="Nav.RunCheckFirst" xml:space="preserve"><value>Run a health check first</value></data>
   <data name="Nav.ConnectFirst" xml:space="preserve"><value>Connect to a car first</value></data>
   <data name="Shell.Connected" xml:space="preserve"><value>Connected</value></data>
   <data name="Shell.NotConnected" xml:space="preserve"><value>Not connected</value></data>
@@ -95,6 +96,89 @@
   <data name="Shell.DemoBanner" xml:space="preserve"><value>DEMO · made-up data for trying the app. Nothing here comes from a real car.</value></data>
   <data name="Shell.Disconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="Close.Busy" xml:space="preserve"><value>A clear is in progress. Closing now stops before the next control unit. The unit being cleared right now may still finish. Stop anyway?</value></data>
+  <data name="Close.BusyCheck" xml:space="preserve"><value>A check is in progress. Closing now stops it. Stop and close?</value></data>
   <data name="Close.Yes" xml:space="preserve"><value>Stop and close</value></data>
   <data name="Close.No" xml:space="preserve"><value>Keep going</value></data>
+  <data name="Health.Header.Ready" xml:space="preserve"><value>Run a health check</value></data>
+  <data name="Health.Header.ReadyText" xml:space="preserve"><value>Looks at every control unit in your car for stored problems. It only reads: nothing in the car is changed.</value></data>
+  <data name="Health.Header.Running" xml:space="preserve"><value>Checking your car</value></data>
+  <data name="Health.Header.RunningText" xml:space="preserve"><value>Looked at {0} of {1} addresses so far.</value></data>
+  <data name="Health.Header.Cancelled" xml:space="preserve"><value>The check was stopped</value></data>
+  <data name="Health.Header.CancelledText" xml:space="preserve"><value>No report was made. Your car was not changed. Run the check again when you are ready.</value></data>
+  <data name="Health.Header.Failed" xml:space="preserve"><value>The check could not finish</value></data>
+  <data name="Health.Header.FailedText" xml:space="preserve"><value>The connection to the car was interrupted. Your car was not changed, because a check only reads. Check the cable and the ignition, then run it again.</value></data>
+  <data name="Health.Header.Problems.One" xml:space="preserve"><value>1 problem needs attention</value></data>
+  <data name="Health.Header.Problems.Many" xml:space="preserve"><value>{0} problems need attention</value></data>
+  <data name="Health.Header.None" xml:space="preserve"><value>No problems found</value></data>
+  <data name="Health.Header.InfoOnly" xml:space="preserve"><value>Only information messages</value></data>
+  <data name="Health.Header.Incomplete" xml:space="preserve"><value>Not everything could be checked</value></data>
+  <data name="Health.Time" xml:space="preserve"><value>Checked {0}</value></data>
+  <data name="Health.Pill.Stop" xml:space="preserve"><value>Stop driving</value></data>
+  <data name="Health.Pill.Unknown" xml:space="preserve"><value>Not yet described</value></data>
+  <data name="Health.Pill.Soon" xml:space="preserve"><value>Check soon</value></data>
+  <data name="Health.Pill.Info" xml:space="preserve"><value>For information</value></data>
+  <data name="Health.Pill.NoReply" xml:space="preserve"><value>No reply</value></data>
+  <data name="Health.Pill.CouldNotRead" xml:space="preserve"><value>Couldn't read</value></data>
+  <data name="Health.Row.Subtitle" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="Health.State.Active" xml:space="preserve"><value>active now</value></data>
+  <data name="Health.State.Stored" xml:space="preserve"><value>stored</value></data>
+  <data name="Health.NoReply.Optional" xml:space="preserve"><value>Often normal if the option isn't fitted to your car</value></data>
+  <data name="Health.NoReply.Required" xml:space="preserve"><value>This unit didn't answer. Try the check again.</value></data>
+  <data name="Health.Eyebrow" xml:space="preserve"><value>HEALTH CHECK</value></data>
+  <data name="Health.Eyebrow.Time" xml:space="preserve"><value>· {0}</value></data>
+  <data name="Health.Run" xml:space="preserve"><value>Run health check</value></data>
+  <data name="Health.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Health.RunAgain" xml:space="preserve"><value>Run again</value></data>
+  <data name="Health.Save" xml:space="preserve"><value>Save report</value></data>
+  <data name="Health.Save.Done" xml:space="preserve"><value>Saved</value></data>
+  <data name="Health.Save.Failed" xml:space="preserve"><value>The report could not be saved. Nothing was written. Try saving it in another place.</value></data>
+  <data name="Health.Save.FileName" xml:space="preserve"><value>DriveCheck report {0}.txt</value></data>
+  <data name="Health.Clear" xml:space="preserve"><value>Clear fault codes</value></data>
+  <data name="Health.TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Health.ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Health.HideAll" xml:space="preserve"><value>Hide</value></data>
+  <data name="Health.Running.Progress" xml:space="preserve"><value>Checking address {0} of {1}</value></data>
+  <data name="Health.Running.Starting" xml:space="preserve"><value>Starting the check</value></data>
+  <data name="Health.Tile.Ok" xml:space="preserve"><value>units OK</value></data>
+  <data name="Health.Tile.Problems" xml:space="preserve"><value>with problems</value></data>
+  <data name="Health.Tile.Stop" xml:space="preserve"><value>stop-driving</value></data>
+  <data name="Health.Tile.NoReply" xml:space="preserve"><value>no answer or couldn't read</value></data>
+  <data name="Health.OkUnits.One" xml:space="preserve"><value>1 control unit with no problems</value></data>
+  <data name="Health.OkUnits.Many" xml:space="preserve"><value>{0} control units with no problems</value></data>
+  <data name="Health.Clear.Note" xml:space="preserve"><value>Arrives with the clear flow</value></data>
+  <data name="Problem.Back" xml:space="preserve"><value>Back to report</value></data>
+  <data name="Problem.ReportedBy" xml:space="preserve"><value>Reported by {0} · code {1}</value></data>
+  <data name="Problem.Serious" xml:space="preserve"><value>How serious is it?</value></data>
+  <data name="Problem.Means" xml:space="preserve"><value>What it means</value></data>
+  <data name="Problem.Causes" xml:space="preserve"><value>Common causes</value></data>
+  <data name="Problem.Advice" xml:space="preserve"><value>What you can do</value></data>
+  <data name="Problem.Undescribed" xml:space="preserve"><value>This code isn't in our list yet, so we can't say what it means or how serious it is. Copy the details for a mechanic, who can look it up.</value></data>
+  <data name="Problem.Mechanic" xml:space="preserve"><value>DETAILS FOR A MECHANIC</value></data>
+  <data name="Problem.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Problem.Unit" xml:space="preserve"><value>Control unit</value></data>
+  <data name="Problem.Unit.Value" xml:space="preserve"><value>{0} · 0x{1:X2}</value></data>
+  <data name="Problem.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Problem.Status.Active" xml:space="preserve"><value>Active now</value></data>
+  <data name="Problem.Status.Stored" xml:space="preserve"><value>Stored</value></data>
+  <data name="Problem.Raw" xml:space="preserve"><value>Raw status</value></data>
+  <data name="Problem.TimesSeen" xml:space="preserve"><value>Times seen</value></data>
+  <data name="Problem.FirstSeen" xml:space="preserve"><value>First seen at</value></data>
+  <data name="Problem.LastSeen" xml:space="preserve"><value>Last seen at</value></data>
+  <data name="Problem.NotAvailable" xml:space="preserve"><value>Not available yet</value></data>
+  <data name="Problem.Copy" xml:space="preserve"><value>Copy for mechanic</value></data>
+  <data name="Problem.Copy.Done" xml:space="preserve"><value>Copied</value></data>
+  <data name="Problem.Copy.Failed" xml:space="preserve"><value>Could not copy. Try again.</value></data>
+  <data name="Problem.Clear" xml:space="preserve"><value>Clear this code</value></data>
+  <data name="Problem.Clear.Note" xml:space="preserve"><value>Arrives with the clear flow</value></data>
+  <data name="Problem.Copy.Header" xml:space="preserve"><value>Problem details</value></data>
+  <data name="Problem.Copy.Car" xml:space="preserve"><value>Car: {0}</value></data>
+  <data name="Problem.Copy.Line" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Health.Verdict.Incomplete" xml:space="preserve"><value>Some control units didn't answer, so we can't say everything is fine.</value></data>
+  <data name="Health.Verdict.RestNotChecked" xml:space="preserve"><value>We couldn't check the rest of the car, so we can't say everything is fine.</value></data>
+  <data name="Health.Verdict.NotEveryAddress" xml:space="preserve"><value>The control units that answered reported nothing that needs attention, but the rest of the car wasn't checked.</value></data>
+  <data name="Health.Header.AlsoInfo.One" xml:space="preserve"><value>Also 1 information message.</value></data>
+  <data name="Health.Header.AlsoInfo.Many" xml:space="preserve"><value>Also {0} information messages.</value></data>
+  <data name="Health.Save.FileType" xml:space="preserve"><value>Text</value></data>
+  <data name="Overview.Problems.InfoOnly" xml:space="preserve"><value>only information messages</value></data>
+  <data name="Overview.InfoOnly" xml:space="preserve"><value>Only information messages</value></data>
 </root>

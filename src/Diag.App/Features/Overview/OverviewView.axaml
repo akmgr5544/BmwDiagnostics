@@ -24,8 +24,7 @@
             <TextBlock Text="{Binding LastCheckText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
           </StackPanel>
           <Button Grid.Column="1" Classes="primary" theme:ButtonIcon.Key="Play" VerticalAlignment="Center" MaxWidth="320"
-                  Content="{Binding RunHealthCheck.Title}" IsEnabled="{Binding RunHealthCheck.IsEnabled}"
-                  ToolTip.Tip="{Binding RunHealthCheck.Note}" />
+                  Content="{Binding RunHealthCheckTitle}" Command="{Binding RunHealthCheckCommand}" />
         </Grid>
       </Border>
 

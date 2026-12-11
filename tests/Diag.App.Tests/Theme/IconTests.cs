@@ -13,6 +13,7 @@ public class IconTests
         "LayoutDashboard", "Activity", "TriangleAlert", "Wrench", "Settings", "ShieldCheck", "Lock", "Check",
         "Play", "Eraser", "RotateCcw", "BatteryCharging", "BatteryMedium", "Droplet", "Plug", "Cable", "Search",
         "Unplug", "Car", "ChevronDown", "Gauge", "CircleHelp",
+        "CircleCheck", "OctagonAlert", "WifiOff", "ChevronRight", "Download", "RefreshCw", "ArrowLeft", "Copy",
     ];
 
     [AvaloniaFact]

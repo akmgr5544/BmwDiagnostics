@@ -36,4 +36,25 @@ public class ServiceRegistrationTests
 
         Assert.NotNull(provider.GetRequiredService<Func<AppSession, OverviewViewModel>>());
     }
+
+    [Fact]
+    public void HealthCheckFactory_IsRegistered_AndShellIsBuiltWithIt()
+    {
+        var services = new ServiceCollection().AddDiagApp(Path.Combine(Path.GetTempPath(), "diag-registration-test"));
+        using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        Assert.NotNull(provider.GetRequiredService<Func<AppSession, INavigator, Diag.App.Features.HealthCheck.HealthCheckViewModel>>());
+        Assert.NotNull(provider.GetRequiredService<ShellViewModel>());
+    }
+
+    [Fact]
+    public void SaveAndCopyServices_AreTheWindowBoundOnes_AndShareOneInstanceWithTheWindow()
+    {
+        using var provider = new ServiceCollection().AddDiagApp("unused").BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        Assert.IsType<WindowFileSaver>(provider.GetRequiredService<IFileSaver>());
+        Assert.IsType<WindowClipboardService>(provider.GetRequiredService<IClipboardService>());
+        Assert.Same(provider.GetRequiredService<IFileSaver>(), provider.GetRequiredService<WindowFileSaver>());
+        Assert.Same(provider.GetRequiredService<IClipboardService>(), provider.GetRequiredService<WindowClipboardService>());
+    }
 }

@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Diag.App.Resources"
+             xmlns:theme="using:Diag.App.Theme"
+             xmlns:vm="using:Diag.App.Features.Problems"
+             xmlns:km="using:Diag.Knowledge.Model"
+             x:Class="Diag.App.Features.Problems.ProblemDetailView"
+             x:DataType="vm:ProblemDetailViewModel">
+
+  <UserControl.Styles>
+    <!-- The "How serious is it?" band: soft fill by severity (Border when severity is unknown). -->
+    <Style Selector="Border.serious">
+      <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
+    </Style>
+    <Style Selector="Border.serious.warn">
+      <Setter Property="Background" Value="{DynamicResource Brush.WarnSoft}" />
+    </Style>
+    <Style Selector="Border.serious.stop">
+      <Setter Property="Background" Value="{DynamicResource Brush.StopSoft}" />
+    </Style>
+    <Style Selector="Border.serious.info">
+      <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    </Style>
+    <Style Selector="TextBlock.key">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.value.active">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock.body">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Margin="40,32,40,32" Spacing="{DynamicResource Space.3}">
+
+      <Button Classes="quiet compact" HorizontalAlignment="Left" theme:ButtonIcon.Key="ArrowLeft" Content="{res:Text Problem.Back}"
+              Command="{Binding BackCommand}" />
+
+      <StackPanel Spacing="{DynamicResource Space.2}">
+        <Border Classes="pill" HorizontalAlignment="Left"
+                Classes.stop="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Stop}}"
+                Classes.warn="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Soon}}"
+                Classes.info="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Info}}">
+          <TextBlock Text="{Binding PillText}" />
+        </Border>
+        <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding ReportedBy}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,300" ColumnSpacing="{DynamicResource Space.5}" Margin="0,16,0,0">
+
+        <!-- Left: what the pack knows. Sections with nothing to say are hidden, never invented. -->
+        <StackPanel Spacing="{DynamicResource Space.4}" VerticalAlignment="Top">
+
+          <Border Classes="serious" IsVisible="{Binding HasSeriousness}"
+                  Classes.stop="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Stop}}"
+                  Classes.warn="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Soon}}"
+                  Classes.info="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Info}}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+              <theme:Icon Key="Gauge" Size="20" Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Top" Margin="0,2,0,0" />
+              <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.1}">
+                <TextBlock Classes="section" Text="{res:Text Problem.Serious}" />
+                <TextBlock Text="{Binding Seriousness}" FontSize="15" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="card" IsVisible="{Binding !IsDescribed}">
+            <TextBlock Text="{Binding UndescribedText}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+          </Border>
+
+          <Border Classes="card" IsVisible="{Binding HasDescription}">
+            <StackPanel Spacing="{DynamicResource Space.4}">
+              <StackPanel Spacing="{DynamicResource Space.2}" IsVisible="{Binding HasMeaning}">
+                <TextBlock Classes="section" Text="{res:Text Problem.Means}" />
+                <TextBlock Classes="body" Text="{Binding Meaning}" />
+              </StackPanel>
+              <StackPanel Spacing="{DynamicResource Space.2}" IsVisible="{Binding HasCauses}">
+                <TextBlock Classes="section" Text="{res:Text Problem.Causes}" />
+                <ItemsControl ItemsSource="{Binding Causes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CauseItem">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}" Margin="0,4">
+                        <Border Classes="badge" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Number}" FontSize="12" Foreground="{DynamicResource Brush.Muted}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <StackPanel Spacing="{DynamicResource Space.2}" IsVisible="{Binding HasAdvice}">
+                <TextBlock Classes="section" Text="{res:Text Problem.Advice}" />
+                <TextBlock Classes="body" Text="{Binding Advice}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Right: details for a mechanic, copy and clear. -->
+        <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.4}" VerticalAlignment="Top">
+          <Border Classes="card" Padding="20,16">
+            <StackPanel Spacing="{DynamicResource Space.2}">
+              <TextBlock Text="{res:Text Problem.Mechanic}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Brush.Muted}"
+                         Margin="0,0,0,4" />
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <TextBlock Classes="key" Text="{res:Text Problem.Code}" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding Code}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <TextBlock Classes="key" Text="{res:Text Problem.Unit}" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding ControlUnit}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <TextBlock Classes="key" Text="{res:Text Problem.Status}" />
+                <TextBlock Grid.Column="1" Classes="value" Classes.active="{Binding IsActive}" Text="{Binding Status}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}" IsVisible="{Binding ShowRawStatus}">
+                <TextBlock Classes="key" Text="{res:Text Problem.Raw}" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding RawStatus}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <TextBlock Classes="key" Text="{res:Text Problem.TimesSeen}" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding TimesSeen}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <TextBlock Classes="key" Text="{res:Text Problem.FirstSeen}" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding FirstSeen}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource Space.3}">
+                <TextBlock Classes="key" Text="{res:Text Problem.LastSeen}" />
+                <TextBlock Grid.Column="1" Classes="value" Text="{Binding LastSeen}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Button Name="CopyButton" Classes="secondary" HorizontalAlignment="Stretch" theme:ButtonIcon.Key="Copy"
+                  Content="{res:Text Problem.Copy}" Command="{Binding CopyForMechanicCommand}" />
+          <TextBlock Name="CopyStatusText" Text="{Binding CopyStatus}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
+                     Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding HasCopyStatus}" />
+          <Button Name="ClearButton" Classes="primary" HorizontalAlignment="Stretch" theme:ButtonIcon.Key="Eraser"
+                  Content="{res:Text Problem.Clear}" Command="{Binding ClearThisCodeCommand}" />
+          <!-- Why Clear this code is off, as visible text. -->
+          <TextBlock Name="ClearNote" Text="{Binding ClearThisCodeNote}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
+                     Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding !#ClearButton.IsEffectivelyEnabled}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

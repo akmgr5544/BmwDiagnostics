@@ -43,6 +43,31 @@ public class CloseGuardTests
     }
 
     [Fact]
+    public async Task CloseGuard_DuringACheck_AsksTheCheckWording()
+    {
+        var tracker = new OperationTracker();
+        var dialogs = new FakeDialogs(answer: true);
+        using var running = tracker.Begin("health check");
+
+        await new CloseGuard(tracker, dialogs).CanCloseAsync();
+
+        Assert.Equal(Text.Get("Close.BusyCheck"), Assert.Single(dialogs.Asked));
+        Assert.Equal("A check is in progress. Closing now stops it. Stop and close?", Text.Get("Close.BusyCheck"));
+    }
+
+    [Fact]
+    public async Task CloseGuard_DuringAClear_StillAsksTheClearWording()
+    {
+        var tracker = new OperationTracker();
+        var dialogs = new FakeDialogs(answer: true);
+        using var running = tracker.Begin("clear faults");
+
+        await new CloseGuard(tracker, dialogs).CanCloseAsync();
+
+        Assert.Equal(Text.Get("Close.Busy"), Assert.Single(dialogs.Asked));
+    }
+
+    [Fact]
     public async Task AfterTheOperationEnds_DoesNotAsk()
     {
         var tracker = new OperationTracker();

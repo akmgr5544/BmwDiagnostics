@@ -1,6 +1,7 @@
 using Diag.Cli.Shared;
 using Diag.Knowledge.Model;
 using Diag.Services.ClearFaults;
+using Diag.Services.HealthCheck;
 using Diag.Services.HealthCheck.Model;
 
 namespace Diag.Cli.Features.Clear;
@@ -32,7 +33,7 @@ internal sealed class ClearReportWriter(CliConsole console)
 
         foreach (var returned in report.CameBack)
         {
-            var state = returned.Fault.Dtc.IsActive ? "active" : "stored";
+            var state = HealthReportWording.StateWord(returned.Fault.Dtc);
             var note = returned.Kind switch
             {
                 ComebackKind.New => " (new)",
@@ -67,7 +68,7 @@ internal sealed class ClearReportWriter(CliConsole console)
         }
     }
 
-    private static string Title(FoundFault fault) => fault.Info?.Title.Get("en") ?? "Not yet described";
+    private static string Title(FoundFault fault) => HealthReportWording.FaultTitle(fault);
 
     private static string UnitName(KnowledgePack pack, byte unit) =>
         pack.FindModule(unit)?.Name.Get("en") ?? $"Control unit 0x{unit:X2}";

@@ -1,5 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Diag.App.Features.Settings;
 using Diag.App.Resources;
 using Diag.App.Session;
@@ -44,7 +45,22 @@ public sealed partial class OverviewViewModel(AppSession session, TimeProvider t
     [ObservableProperty]
     public partial string BatteryText { get; private set; } = Text.Get("Overview.NotAvailable");
 
-    public QuickAction RunHealthCheck { get; } = new(Text.Get("Overview.RunCheck"), IsEnabled: false, Text.Get("Overview.NotYet"));
+    private Func<Task>? _runHealthCheck;
+    private IAsyncRelayCommand? _runHealthCheckCommand;
+
+    public string RunHealthCheckTitle => Text.Get("Overview.RunCheck");
+
+    /// <summary>The big Run button: goes to the Health check screen and starts the scan. Off until the shell attaches the screen (see <see cref="AttachRunHealthCheck"/>).</summary>
+    public IAsyncRelayCommand RunHealthCheckCommand => _runHealthCheckCommand ??= new AsyncRelayCommand(RunAsync, () => _runHealthCheck is not null);
+
+    /// <summary>The shell gives the Run button its action once the Health check screen for this session exists.</summary>
+    public void AttachRunHealthCheck(Func<Task> run)
+    {
+        _runHealthCheck = run;
+        RunHealthCheckCommand.NotifyCanExecuteChanged();
+    }
+
+    private Task RunAsync() => _runHealthCheck?.Invoke() ?? Task.CompletedTask;
 
     public QuickAction ClearFaultCodes { get; } = new(Text.Get("Overview.Action.Clear"), IsEnabled: false, Text.Get("Overview.NotYet"));
 
@@ -120,19 +136,29 @@ public sealed partial class OverviewViewModel(AppSession session, TimeProvider t
         return days <= 0 ? Text.Get("Overview.Today") : days == 1 ? Text.Get("Overview.Yesterday") : Text.Format("Overview.DaysAgo", days);
     }
 
-    /// <summary>"2 problems found", or "no problems found" only when the check really covered everything.</summary>
+    /// <summary>"2 problems found" (information-only codes are not counted), or "no problems found" only when the check really covered everything.</summary>
     private static string ProblemsSummary(LastCheck check) => check.Faults switch
     {
         1 => Text.Get("Overview.Problems.One"),
         > 1 => Text.Format("Overview.Problems.Many", check.Faults),
-        _ => Text.Get(check.Verdict == Verdict.AllClear ? "Overview.Problems.None" : "Overview.Problems.Incomplete"),
+        _ => Text.Get(check.Verdict switch
+        {
+            Verdict.AllClear => "Overview.Problems.None",
+            Verdict.InfoOnly => "Overview.Problems.InfoOnly",
+            _ => "Overview.Problems.Incomplete",
+        }),
     };
 
     private static string CardSummary(LastCheck check) => check.Faults switch
     {
         1 => Text.Get("Overview.Attention.One"),
         > 1 => Text.Format("Overview.Attention.Many", check.Faults),
-        _ => Text.Get(check.Verdict == Verdict.AllClear ? "Overview.NoProblems" : "Overview.NotEverything"),
+        _ => Text.Get(check.Verdict switch
+        {
+            Verdict.AllClear => "Overview.NoProblems",
+            Verdict.InfoOnly => "Overview.InfoOnly",
+            _ => "Overview.NotEverything",
+        }),
     };
 
     private string Distance(int kilometres) => units == DistanceUnit.Miles

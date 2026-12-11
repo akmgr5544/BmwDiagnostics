@@ -22,6 +22,7 @@ public class OverviewViewTests
         var session = demo ? await fixture.OpenDemoAsync() : await fixture.OpenRealAsync();
         var vm = new OverviewViewModel(session, TimeProvider.System, DistanceUnit.Kilometres);
         await vm.LoadAsync(CancellationToken.None);
+        vm.AttachRunHealthCheck(() => Task.CompletedTask);
         var window = new Window { Width = 1040, Height = 800, Content = new OverviewView { DataContext = vm } };
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -61,16 +62,16 @@ public class OverviewViewTests
     }
 
     [AvaloniaFact]
-    public async Task TheRunButtonAndQuickActions_AreShownButDisabled()
+    public async Task TheRunButtonIsOn_AndTheOtherQuickActionsAreShownButDisabled()
     {
         var (window, fixture) = await ShowAsync("Light", demo: true);
         await using var _ = fixture;
 
         var buttons = window.GetVisualDescendants().OfType<Button>().ToList();
 
-        Assert.Contains(buttons, b => b.Content as string == Text.Get("Overview.RunCheck") && !b.IsEnabled);
+        Assert.Contains(buttons, b => b.Content as string == Text.Get("Overview.RunCheck") && b.IsEnabled);
         Assert.Contains(buttons, b => b.Content as string == Text.Get("Overview.Action.Clear") && !b.IsEnabled);
-        Assert.All(buttons, b => Assert.False(b.IsEnabled));
+        Assert.All(buttons.Where(b => b.Content as string != Text.Get("Overview.RunCheck")), b => Assert.False(b.IsEnabled));
     }
 
     private static Button ButtonWith(Window window, string title) =>

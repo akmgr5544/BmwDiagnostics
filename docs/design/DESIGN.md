@@ -15,8 +15,8 @@ The one design document for the desktop app. Values live in `tokens.json` (see `
 |---|---|---|
 | 01 | Connect | Find the adapter and the car; cable hints; demo car card. |
 | 02 | Car overview | Car name, "Run health check", three summary cards, quick actions. |
-| 03 | Health check report | Result of the scan in plain words, grouped by importance. |
-| 04 | Problem detail | One problem: what it means, how urgent, what to do; code secondary. |
+| 03 | Health check report | Result of the scan in plain words, grouped by importance. Built (plan 04-2): ready, running, report and stopped states. |
+| 04 | Problem detail | One problem: what it means, how urgent, what to do; code secondary. Built (plan 04-2). |
 | 05 | Clear codes result | What was cleared, the re-check, and what is still there. |
 | 06 | Safety check | Preconditions with ticks, "what will happen", danger button, Cancel. |
 | 07 | Service | Service reminders and resets with their preconditions. |
@@ -72,7 +72,7 @@ States for every kind: rest, hover, pressed, focus ring (2 px accent, 2 px offse
 
 Lucide (ISC licence), 24 px grid, 1.75 px stroke, as geometry resources `Icon.*` in `Theme/Icons.axaml`. Colour comes from the surrounding foreground. Default 20 px; 18 px inside buttons (`ButtonIcon.Key`).
 
-In the kit now: LayoutDashboard, Activity, TriangleAlert, Wrench, Settings, ShieldCheck, CircleHelp, Lock, Check, Play, Eraser, RotateCcw, BatteryCharging, BatteryMedium, Droplet, Plug, Cable, Search, Unplug, Car, ChevronDown, Gauge. Other icons in the mockups (steering wheel, timer, info, x-circle) are added to `Icons.axaml` when their screen is built, in the same style.
+In the kit now: LayoutDashboard, Activity, TriangleAlert, Wrench, Settings, ShieldCheck, CircleHelp, Lock, Check, Play, Eraser, RotateCcw, BatteryCharging, BatteryMedium, Droplet, Plug, Cable, Search, Unplug, Car, ChevronDown, Gauge, CircleCheck, OctagonAlert, WifiOff, ChevronRight, Download, RefreshCw, ArrowLeft, Copy. Other icons in the mockups (steering wheel, timer, info, x-circle) are added to `Icons.axaml` when their screen is built, in the same style.
 
 ## 7. Spacing
 
@@ -109,3 +109,10 @@ From `docs/research/ista-p-user-pain-points.md`:
 ## 11. Reference files
 
 `docs/design/reference/` holds three outside design write-ups (from awesome-design-md, MIT). They are for tone, density and typography only. Never copy a brand name, logo or look, and never use another brand's name or marks for DriveCheck.
+
+## Kit pieces added with screens 03 and 04 (plan 04-2)
+
+- Pills (`Border.pill` plus `ok`, `warn`, `stop` or `info`) now style their label text too (size, weight and colour per kind), so a view puts a plain `TextBlock` inside.
+- `Border.serious` (add `warn`, `stop` or `info`): the "How serious is it?" band on the Problem detail.
+- `Border.badge`: the small round number on the "Common causes" list.
+- The report rows are flat full-width buttons (`Button.row`, defined in `HealthCheckView.axaml`, used only inside the report card); it is a list row, not a new button kind.

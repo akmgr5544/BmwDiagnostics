@@ -71,7 +71,7 @@ public class MainWindowTests
     }
 
     [AvaloniaFact]
-    public async Task TheSidebarItemsOtherThanOverview_AreDisabledInTheRunningWindow()
+    public async Task OnlyOverviewAndHealthCheck_AreEnabledInTheRunningWindow()
     {
         var (window, shell) = Create("Light");
         await using var fixture = new SessionFixture();
@@ -81,7 +81,7 @@ public class MainWindowTests
         var items = window.GetVisualDescendants().OfType<ListBoxItem>().ToList();
 
         Assert.Equal(6, items.Count);
-        Assert.Equal([true, false, false, false, false, false], items.Select(i => i.IsEnabled));
+        Assert.Equal([true, true, false, false, false, false], items.Select(i => i.IsEnabled));
         await shell.DisconnectAsync();
     }
 

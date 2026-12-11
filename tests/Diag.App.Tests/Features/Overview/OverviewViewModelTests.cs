@@ -28,6 +28,18 @@ public sealed class OverviewViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task InfoOnlyLastCheck_IsNotCountedAsAProblem()
+    {
+        var session = await _fixture.OpenRealAsync();
+        await session.Store.SaveLastCheckAsync(new LastCheck(Now, 4, 0, Verdict.InfoOnly), CancellationToken.None);
+
+        var vm = await LoadAsync(session);
+
+        Assert.Equal("Last check: today · only information messages", vm.LastCheckText);
+        Assert.Equal("Only information messages", vm.ProblemsCardText);
+    }
+
+    [Fact]
     public async Task ProblemsCard_ShowsSecondLineWhenLastCheckExists()
     {
         var session = await _fixture.OpenRealAsync();
@@ -150,15 +162,34 @@ public sealed class OverviewViewModelTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task QuickActions_AreAllDisabled_InThisPlan_AndSayWhy()
+    public async Task QuickActions_OnlyRunHealthCheckIsOn_AndTheOthersSayWhy()
     {
         var vm = await LoadAsync(await _fixture.OpenDemoAsync());
+        vm.AttachRunHealthCheck(() => Task.CompletedTask);
 
-        Assert.All(new[] { vm.RunHealthCheck, vm.ClearFaultCodes, vm.ResetServiceReminder, vm.RegisterBattery }, a => Assert.False(a.IsEnabled));
-        Assert.Equal(Text.Get("Overview.NotYet"), vm.RunHealthCheck.Note);
+        Assert.True(vm.RunHealthCheckCommand.CanExecute(null));
+        Assert.Equal(Text.Get("Overview.RunCheck"), vm.RunHealthCheckTitle);
+        Assert.All(new[] { vm.ClearFaultCodes, vm.ResetServiceReminder, vm.RegisterBattery }, a => Assert.False(a.IsEnabled));
         Assert.Equal(Text.Get("Overview.NotYet"), vm.ClearFaultCodes.Note);
         Assert.Equal(Text.Get("Overview.NotYet"), vm.ResetServiceReminder.Note);
         Assert.Equal(Text.Get("Overview.ComingLater"), vm.RegisterBattery.Note);
+    }
+
+    [Fact]
+    public async Task RunHealthCheck_IsOffUntilTheShellAttachesIt_ThenRunsIt()
+    {
+        var vm = await LoadAsync(await _fixture.OpenDemoAsync());
+        Assert.False(vm.RunHealthCheckCommand.CanExecute(null));
+
+        var runs = 0;
+        vm.AttachRunHealthCheck(() =>
+        {
+            runs++;
+            return Task.CompletedTask;
+        });
+        await vm.RunHealthCheckCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, runs);
     }
 
     [Fact]

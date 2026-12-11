@@ -1,4 +1,5 @@
 using Diag.App.Features.Connect;
+using Diag.App.Features.HealthCheck;
 using Diag.App.Features.Overview;
 using Diag.App.Features.Settings;
 using Diag.App.Session;
@@ -21,6 +22,12 @@ public static class ServiceRegistration
         services.AddSingleton<ShellViewModel>();
         services.AddTransient<MainWindow>();
 
+        // Save-as picker and clipboard of the main window: the window attaches itself when it is created.
+        services.AddSingleton<WindowFileSaver>();
+        services.AddSingleton<IFileSaver>(provider => provider.GetRequiredService<WindowFileSaver>());
+        services.AddSingleton<WindowClipboardService>();
+        services.AddSingleton<IClipboardService>(provider => provider.GetRequiredService<WindowClipboardService>());
+
         // Talking to the car and keeping its data (shared code, also used by the CLI).
         services.AddSingleton<IDiagSessionFactory, EnetSessionFactory>();
         services.AddSingleton<IKnowledgePackSource, KnowledgePackSource>();
@@ -40,6 +47,11 @@ public static class ServiceRegistration
         // Overview screen: made per session, with the owner's distance unit from the saved settings.
         services.AddSingleton<Func<AppSession, OverviewViewModel>>(provider => session =>
             new OverviewViewModel(session, provider.GetRequiredService<TimeProvider>(), AppSettingsStore.Load(dataDir).Units));
+
+        // Health check screen: made per session by the shell, which gives it itself as the navigator.
+        services.AddSingleton<Func<AppSession, INavigator, HealthCheckViewModel>>(provider => (session, navigator) =>
+            new HealthCheckViewModel(session, provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<IOperationTracker>(), navigator,
+                provider.GetService<IClipboardService>(), () => AppSettingsStore.Load(dataDir).ExpertMode, provider.GetService<IFileSaver>()));
         return services;
     }
 }

@@ -8,6 +8,9 @@ public interface IOperationTracker
 {
     bool IsBusy { get; }
 
+    /// <summary>The description given to <see cref="Begin"/> by the operation started last that is still running; null when idle.</summary>
+    string? CurrentDescription { get; }
+
     /// <summary>Marks an operation as running until the returned scope is disposed. The operation should watch <see cref="OperationScope.Token"/>.</summary>
     OperationScope Begin(string description);
 
@@ -25,7 +28,13 @@ public sealed class OperationScope : IDisposable
     private readonly CancellationTokenSource _cts = new();
     private int _disposed;
 
-    internal OperationScope(Action<OperationScope> ended) => _ended = ended;
+    internal OperationScope(string description, Action<OperationScope> ended)
+    {
+        Description = description;
+        _ended = ended;
+    }
+
+    public string Description { get; }
 
     /// <summary>Cancelled when the owner decided to stop the operation (for example by closing the window).</summary>
     public CancellationToken Token => _cts.Token;
@@ -68,9 +77,20 @@ public sealed class OperationTracker : IOperationTracker
         }
     }
 
+    public string? CurrentDescription
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _active.Count > 0 ? _active[^1].Description : null;
+            }
+        }
+    }
+
     public OperationScope Begin(string description)
     {
-        var scope = new OperationScope(Ended);
+        var scope = new OperationScope(description, Ended);
         lock (_lock)
         {
             _active.Add(scope);

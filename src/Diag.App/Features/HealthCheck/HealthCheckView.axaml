@@ -1,0 +1,207 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:Diag.App.Resources"
+             xmlns:theme="using:Diag.App.Theme"
+             xmlns:vm="using:Diag.App.Features.HealthCheck"
+             xmlns:km="using:Diag.Knowledge.Model"
+             x:Class="Diag.App.Features.HealthCheck.HealthCheckView"
+             x:DataType="vm:HealthCheckViewModel">
+
+  <UserControl.Styles>
+    <!-- A whole list row that opens something: flat, full width, soft hover. Used only inside the report card. -->
+    <Style Selector="Button.row">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="24,16" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Face" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.row:pointerover /template/ Border#Face">
+      <Setter Property="Background" Value="{DynamicResource Brush.Bg}" />
+    </Style>
+    <Style Selector="Button.row:focus-visible /template/ Border#Face">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Margin="40,40,40,32" Spacing="{DynamicResource Space.5}">
+
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.4}">
+        <StackPanel Spacing="{DynamicResource Space.1}">
+          <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.1}">
+            <TextBlock Text="{res:Text Health.Eyebrow}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" />
+            <TextBlock Text="{Binding TimeEyebrow}" FontSize="13" Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding IsReport}" />
+          </StackPanel>
+          <TextBlock Text="{Binding HeaderTitle}" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding HeaderSubtitle}" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding IsReport}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="{DynamicResource Space.2}" VerticalAlignment="Top" IsVisible="{Binding IsReport}">
+          <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Space.3}" HorizontalAlignment="Right">
+            <Button Classes="secondary" theme:ButtonIcon.Key="Download" Content="{res:Text Health.Save}" Command="{Binding ExportCommand}" />
+            <Button Name="ClearButton" Classes="primary" theme:ButtonIcon.Key="Eraser" Content="{res:Text Health.Clear}" Command="{Binding ClearFaultCodesCommand}"
+                    ToolTip.Tip="{Binding ClearFaultCodesNote}" />
+          </StackPanel>
+          <TextBlock Name="SaveStatusText" Text="{Binding SaveStatus}" FontSize="13" HorizontalAlignment="Right" TextWrapping="Wrap" MaxWidth="320"
+                     TextAlignment="Right" Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding HasSaveStatus}" />
+          <!-- Why Clear fault codes is off, shown as text (not only a tooltip). -->
+          <TextBlock Text="{Binding ClearFaultCodesNote}" FontSize="13" HorizontalAlignment="Right" TextWrapping="Wrap" MaxWidth="320"
+                     TextAlignment="Right" Foreground="{DynamicResource Brush.Muted}" IsVisible="{Binding !#ClearButton.IsEffectivelyEnabled}" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Ready -->
+      <Border Classes="card" IsVisible="{Binding IsReady}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.6}">
+          <TextBlock Text="{Binding HeaderSubtitle}" FontSize="15" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"
+                     VerticalAlignment="Center" Foreground="{DynamicResource Brush.Muted}" />
+          <Button Grid.Column="1" Classes="primary" theme:ButtonIcon.Key="Play" Content="{res:Text Health.Run}" Command="{Binding RunCommand}"
+                  VerticalAlignment="Center" MaxWidth="320" />
+        </Grid>
+      </Border>
+
+      <!-- Running -->
+      <Border Classes="card" IsVisible="{Binding IsRunning}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.6}">
+          <StackPanel Spacing="{DynamicResource Space.3}" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ProgressText}" FontSize="15" />
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="8"
+                         Foreground="{DynamicResource Brush.AccentFill}" Background="{DynamicResource Brush.Border}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="secondary" Content="{res:Text Health.Cancel}" Command="{Binding CancelCommand}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <!-- Cancelled or failed -->
+      <Border Classes="card" IsVisible="{Binding IsStopped}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource Space.6}">
+          <TextBlock Text="{Binding HeaderSubtitle}" FontSize="15" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"
+                     VerticalAlignment="Center" Foreground="{DynamicResource Brush.Muted}" />
+          <Button Grid.Column="1" Classes="primary" theme:ButtonIcon.Key="RefreshCw" Content="{res:Text Health.RunAgain}" Command="{Binding RunCommand}"
+                  VerticalAlignment="Center" MaxWidth="320" />
+        </Grid>
+      </Border>
+
+      <!-- Report -->
+      <StackPanel Spacing="{DynamicResource Space.5}" IsVisible="{Binding IsReport}">
+
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="{DynamicResource Space.4}">
+          <Border Grid.Column="0" Classes="card" Padding="16,12">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource Space.2}" VerticalAlignment="Center">
+              <theme:Icon Key="CircleCheck" Size="20" Foreground="{DynamicResource Brush.Ok}" Grid.Column="0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding UnitsOk}" FontSize="20" FontWeight="SemiBold" Grid.Column="1" VerticalAlignment="Center" />
+              <TextBlock Text="{res:Text Health.Tile.Ok}" FontSize="14" Foreground="{DynamicResource Brush.Muted}" Grid.Column="2" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+          <Border Grid.Column="1" Classes="card" Padding="16,12">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource Space.2}" VerticalAlignment="Center">
+              <theme:Icon Key="TriangleAlert" Size="20" Foreground="{DynamicResource Brush.Warn}" Grid.Column="0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding WithProblems}" FontSize="20" FontWeight="SemiBold" Grid.Column="1" VerticalAlignment="Center" />
+              <TextBlock Text="{res:Text Health.Tile.Problems}" FontSize="14" Foreground="{DynamicResource Brush.Muted}" Grid.Column="2" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+          <Border Grid.Column="2" Classes="card" Padding="16,12">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource Space.2}" VerticalAlignment="Center">
+              <theme:Icon Key="OctagonAlert" Size="20" Foreground="{DynamicResource Brush.Stop}" Grid.Column="0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding StopDriving}" FontSize="20" FontWeight="SemiBold" Grid.Column="1" VerticalAlignment="Center" />
+              <TextBlock Text="{res:Text Health.Tile.Stop}" FontSize="14" Foreground="{DynamicResource Brush.Muted}" Grid.Column="2" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+          <Border Grid.Column="3" Classes="card" Padding="16,12">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource Space.2}" VerticalAlignment="Center">
+              <theme:Icon Key="WifiOff" Size="20" Foreground="{DynamicResource Brush.Muted}" Grid.Column="0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding NoReply}" FontSize="20" FontWeight="SemiBold" Grid.Column="1" VerticalAlignment="Center" />
+              <TextBlock Text="{res:Text Health.Tile.NoReply}" FontSize="14" Foreground="{DynamicResource Brush.Muted}" Grid.Column="2" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+        </Grid>
+
+        <TextBlock Name="SilentText" Text="{Binding SilentText}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}"
+                   IsVisible="{Binding HasSilent}" />
+
+        <!-- Rows: the card background is the divider colour, rows sit 1 px apart. -->
+        <Border Classes="card" Padding="0" ClipToBounds="True" Background="{DynamicResource Brush.Border}"
+                IsVisible="{Binding Rows.Count}">
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="1" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProblemRow">
+                <Panel>
+                  <!-- A fault: the whole row opens the Problem detail. -->
+                  <Button Classes="row" IsVisible="{Binding IsFault}"
+                          Command="{Binding $parent[UserControl].((vm:HealthCheckViewModel)DataContext).OpenProblemCommand}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="{DynamicResource Space.4}">
+                      <Border Classes="pill" HorizontalAlignment="Left" VerticalAlignment="Center"
+                              Classes.stop="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Stop}}"
+                              Classes.warn="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Soon}}"
+                              Classes.info="{Binding Severity, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static km:Severity.Info}}">
+                        <TextBlock Text="{Binding PillText}" TextTrimming="CharacterEllipsis" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="16" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                      </StackPanel>
+                      <theme:Icon Grid.Column="2" Key="ChevronRight" Size="18" Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                  <!-- A unit that did not answer or could not be read: Try again runs the whole check. -->
+                  <Border Background="{DynamicResource Brush.Surface}" Padding="24,12" IsVisible="{Binding !IsFault}">
+                    <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="{DynamicResource Space.4}">
+                      <Border Classes="pill" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PillText}" TextTrimming="CharacterEllipsis" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="16" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Muted}" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="quiet compact" Content="{res:Text Health.TryAgain}" VerticalAlignment="Center"
+                              Command="{Binding $parent[UserControl].((vm:HealthCheckViewModel)DataContext).ReCheckCommand}" />
+                    </Grid>
+                  </Border>
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+
+        <!-- Units with no problems -->
+        <Border Classes="card" Padding="24,10" Background="{DynamicResource Brush.Bg}" IsVisible="{Binding OkUnits.Count}">
+          <StackPanel Spacing="{DynamicResource Space.2}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource Space.3}">
+              <theme:Icon Key="CircleCheck" Size="20" Foreground="{DynamicResource Brush.Ok}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding OkUnitsText}" FontSize="15" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="quiet compact" theme:ButtonIcon.Key="ChevronDown" Content="{res:Text Health.ShowAll}"
+                      Command="{Binding ToggleShowAllCommand}" IsVisible="{Binding !ShowAllOk}" />
+              <Button Grid.Column="2" Classes="quiet compact" Content="{res:Text Health.HideAll}"
+                      Command="{Binding ToggleShowAllCommand}" IsVisible="{Binding ShowAllOk}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding OkUnits}" IsVisible="{Binding ShowAllOk}" Margin="32,0,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontSize="14" Margin="0,2" Foreground="{DynamicResource Brush.Muted}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -16,6 +16,20 @@
     <Setter Property="Padding" Value="24" />
   </Style>
 
+  <!-- The "how serious" band on the Problem detail: card corners, tighter padding, soft fill by severity (add warn, stop or info). -->
+  <Style Selector="Border.serious">
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="20,16" />
+  </Style>
+
+  <!-- A small round number badge (the cause list). -->
+  <Style Selector="Border.badge">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
+  </Style>
+
   <!-- A pill: fully rounded label. Add one of ok, warn, stop, info for the colour. -->
   <Style Selector="Border.pill">
     <Setter Property="CornerRadius" Value="20" />
@@ -33,6 +47,23 @@
   </Style>
   <Style Selector="Border.pill.info">
     <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+  </Style>
+  <!-- Pill text: neutral is Muted on Border; the others use the matching strong colour on their soft fill (contrast.py checks each pair). -->
+  <Style Selector="Border.pill > TextBlock">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+  </Style>
+  <Style Selector="Border.pill.ok > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
+  </Style>
+  <Style Selector="Border.pill.warn > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+  </Style>
+  <Style Selector="Border.pill.stop > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Stop}" />
+  </Style>
+  <Style Selector="Border.pill.info > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
   </Style>
 
   <!--

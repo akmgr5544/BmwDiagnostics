@@ -35,7 +35,11 @@ public sealed class ShellViewModelTests : IAsyncDisposable
     private ShellViewModel Shell(out ConnectViewModel connect)
     {
         connect = new ConnectViewModel(new FakeCarFinder(), new FakeAdapterDetector("USB 10/100 LAN"), RealOpener());
-        return new ShellViewModel(connect, session => new OverviewViewModel(session, TimeProvider.System, Diag.App.Features.Settings.DistanceUnit.Kilometres), _tracker);
+        return new ShellViewModel(
+            connect,
+            session => new OverviewViewModel(session, TimeProvider.System, Diag.App.Features.Settings.DistanceUnit.Kilometres),
+            _tracker,
+            (session, navigator) => new Diag.App.Features.HealthCheck.HealthCheckViewModel(session, TimeProvider.System, _tracker, navigator));
     }
 
     [Fact]
@@ -65,10 +69,174 @@ public sealed class ShellViewModelTests : IAsyncDisposable
         var overview = Assert.IsType<OverviewViewModel>(shell.Current);
         Assert.NotNull(overview);
         Assert.Equal("overview", shell.SelectedItem?.Key);
-        Assert.Equal([true, false, false, false, false, false], shell.Items.Select(i => i.IsEnabled));
+        Assert.Equal([true, true, false, false, false, false], shell.Items.Select(i => i.IsEnabled)); // Overview and Health check
         Assert.Equal(Text.Get("Shell.Connected"), shell.StatusTitle);
         Assert.Equal(Text.Format("Shell.CableLine", "127.0.0.1"), shell.StatusText);
         Assert.Equal(Text.Get("Overview.YourCar"), shell.CarName);
+    }
+
+    [Fact]
+    public async Task Shell_HealthCheck_IsEnabledPerSession_AndShowsTheReadyScreen()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+
+        var screen = Assert.IsType<Diag.App.Features.HealthCheck.HealthCheckViewModel>(shell.Current);
+        Assert.Equal(Diag.App.Features.HealthCheck.HealthCheckState.Ready, screen.State);
+        Assert.Equal("health-check", shell.SelectedItem?.Key);
+        Assert.False(shell.Items.Single(i => i.Key == "problems").IsEnabled);
+    }
+
+    [Fact]
+    public async Task Shell_Disconnect_DuringAScan_StopsItWithoutAReport()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+        var screen = (Diag.App.Features.HealthCheck.HealthCheckViewModel)shell.Current;
+        var disconnect = Task.CompletedTask;
+        screen.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(screen.Done) && screen.Done == 1)
+            {
+                disconnect = shell.DisconnectAsync();
+            }
+        };
+
+        await screen.RunAsync();
+        await disconnect;
+
+        Assert.NotEqual(Diag.App.Features.HealthCheck.HealthCheckState.Report, screen.State);
+        Assert.Null(screen.LastReport);
+        Assert.False(_tracker.IsBusy);
+        Assert.Null(shell.Session);
+    }
+
+    [Fact]
+    public async Task Overview_RunHealthCheck_NavigatesToHealthCheckAndStarts()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = (OverviewViewModel)shell.Current;
+
+        await overview.RunHealthCheckCommand.ExecuteAsync(null);
+
+        var screen = Assert.IsType<Diag.App.Features.HealthCheck.HealthCheckViewModel>(shell.Current);
+        Assert.Equal("health-check", shell.SelectedItem?.Key);
+        Assert.Equal(Diag.App.Features.HealthCheck.HealthCheckState.Report, screen.State);
+        Assert.NotNull(screen.LastReport);
+    }
+
+    [Fact]
+    public async Task Overview_RunHealthCheck_WhileAlreadyRunning_OnlyNavigates()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = (OverviewViewModel)shell.Current;
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+        var screen = (Diag.App.Features.HealthCheck.HealthCheckViewModel)shell.Current;
+        var started = 0;
+        screen.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(screen.State) && screen.State == Diag.App.Features.HealthCheck.HealthCheckState.Running)
+            {
+                started++;
+                if (started == 1)
+                {
+                    shell.SelectedItem = shell.Items.Single(i => i.Key == "overview"); // user walks away mid-scan
+                    _ = overview.RunHealthCheckCommand.ExecuteAsync(null); // and presses Run again
+                }
+            }
+        };
+
+        await screen.RunAsync();
+
+        Assert.Equal(1, started);
+        Assert.Same(screen, shell.Current);
+    }
+
+    [Fact]
+    public async Task AfterAScan_OverviewShowsTheNewLastCheckAndProblemCount()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = (OverviewViewModel)shell.Current;
+        Assert.Contains("12 days ago", overview.LastCheckText);
+
+        await overview.RunHealthCheckCommand.ExecuteAsync(null);
+        await WaitUntilAsync(() => overview.LastCheckText == "Last check: today · 1 problem found"); // the reload runs after the scan, not inside it
+
+        Assert.Equal("Last check: today · 1 problem found", overview.LastCheckText);
+    }
+
+    [Fact]
+    public async Task Sidebar_ProblemsIsDisabledUntilAReportExists_ThenOpensTheReport()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var problems = shell.Items.Single(i => i.Key == "problems");
+        Assert.False(problems.IsEnabled);
+        Assert.Equal("Nav.RunCheckFirst", problems.NoteKey);
+
+        await ((OverviewViewModel)shell.Current).RunHealthCheckCommand.ExecuteAsync(null);
+        var report = (Diag.App.Features.HealthCheck.HealthCheckViewModel)shell.Current;
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "overview");
+        Assert.IsType<OverviewViewModel>(shell.Current);
+
+        Assert.True(shell.Items.Single(i => i.Key == "problems").IsEnabled);
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "problems");
+
+        Assert.Same(report, shell.Current);
+    }
+
+    [Fact]
+    public async Task Disconnect_DuringAScanStartedFromOverview_CancelsItAndReturnsToConnect()
+    {
+        var shell = Shell(out var connect);
+        var demo = await _fixture.OpenDemoAsync();
+        var before = await demo.Store.ReadLastCheckAsync(CancellationToken.None);
+        await shell.OnSessionOpenedAsync(demo);
+        var overview = (OverviewViewModel)shell.Current;
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+        var screen = (Diag.App.Features.HealthCheck.HealthCheckViewModel)shell.Current;
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "overview");
+        var disconnect = Task.CompletedTask;
+        screen.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(screen.Done) && screen.Done == 1)
+            {
+                disconnect = shell.DisconnectAsync();
+            }
+        };
+
+        await overview.RunHealthCheckCommand.ExecuteAsync(null);
+        await disconnect;
+
+        Assert.Same(connect, shell.Current);
+        Assert.Null(screen.LastReport);
+        Assert.False(_tracker.IsBusy);
+        var again = await _fixture.OpenDemoAsync();
+        Assert.Equal(before?.At, (await again.Store.ReadLastCheckAsync(CancellationToken.None))?.At);
+    }
+
+    [Fact]
+    public async Task Back_FromAProblemOpenedViaProblems_ReselectsProblems()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        await ((OverviewViewModel)shell.Current).RunHealthCheckCommand.ExecuteAsync(null);
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "overview");
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "problems");
+        var report = (Diag.App.Features.HealthCheck.HealthCheckViewModel)shell.Current;
+
+        report.OpenProblemCommand.Execute(report.Rows.First(r => r.IsFault));
+        Assert.Equal("problems", shell.SelectedItem?.Key);
+        shell.Back();
+
+        Assert.Same(report, shell.Current);
+        Assert.Equal("problems", shell.SelectedItem?.Key);
     }
 
     [Fact]
@@ -152,6 +320,159 @@ public sealed class ShellViewModelTests : IAsyncDisposable
 
         File.Delete(firstFile); // the first session's file must have been released
         Assert.False(File.Exists(firstFile));
+    }
+
+    private sealed partial class StubScreen : CommunityToolkit.Mvvm.ComponentModel.ObservableObject;
+
+    [Fact]
+    public async Task Navigate_SetsCurrentAndSelectsTheKeyedItem()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        shell.RegisterScreen("health-check", new StubScreen());
+        var screen = new StubScreen();
+
+        shell.Navigate(screen, "health-check");
+
+        Assert.Same(screen, shell.Current);
+        Assert.Equal("health-check", shell.SelectedItem?.Key);
+    }
+
+    [Fact]
+    public async Task Back_ReturnsToThePreviousScreen()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = shell.Current;
+        shell.Navigate(new StubScreen());
+
+        shell.Back();
+
+        Assert.Same(overview, shell.Current);
+    }
+
+    [Fact]
+    public async Task Back_WithNoHistory_DoesNothing()
+    {
+        var shell = Shell(out var connect);
+
+        shell.Back();
+        Assert.Same(connect, shell.Current);
+
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = shell.Current;
+        shell.Back();
+        Assert.Same(overview, shell.Current);
+    }
+
+    [Fact]
+    public async Task SelectingAnEnabledItem_SwitchesCurrent()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = shell.Current;
+        var stub = new StubScreen();
+        shell.RegisterScreen("health-check", stub);
+        Assert.Same(overview, shell.Current); // registering another key does not switch
+
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+
+        Assert.Same(stub, shell.Current);
+    }
+
+    [Fact]
+    public async Task NavigateToDetail_ThenBack_ReturnsAndReselectsTheOwningItem()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var report = new StubScreen();
+        var problems = new StubScreen();
+        shell.RegisterScreen("health-check", report);
+        shell.RegisterScreen("problems", problems);
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+
+        shell.Navigate(new StubScreen(), "problems");
+        Assert.Equal("problems", shell.SelectedItem?.Key);
+        shell.Back();
+
+        Assert.Same(report, shell.Current);
+        Assert.Equal("health-check", shell.SelectedItem?.Key);
+    }
+
+    [Fact]
+    public async Task SidebarSelect_ClearsHistory()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        shell.RegisterScreen("health-check", new StubScreen());
+        shell.Navigate(new StubScreen());
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+        var shown = shell.Current;
+
+        shell.Back();
+
+        Assert.Same(shown, shell.Current);
+    }
+
+    [Fact]
+    public async Task Navigate_ToTheSameScreen_AddsNoHistory()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = shell.Current;
+        var screen = new StubScreen();
+        shell.Navigate(screen);
+        shell.Navigate(screen);
+
+        shell.Back();
+        Assert.Same(overview, shell.Current);
+        shell.Back();
+        Assert.Same(overview, shell.Current);
+    }
+
+    [Fact]
+    public async Task Disconnect_ForgetsScreensAndHistory_AfterReconnectNothingCarriesOver()
+    {
+        var shell = Shell(out var connect);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        shell.RegisterScreen("live-data", new StubScreen());
+        shell.Navigate(new StubScreen());
+
+        await shell.DisconnectAsync();
+        shell.Back();
+        Assert.Same(connect, shell.Current);
+
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var overview = shell.Current;
+        shell.Back();
+        Assert.Same(overview, shell.Current);
+        Assert.False(shell.Items.Single(i => i.Key == "live-data").IsEnabled);
+    }
+
+    [Fact]
+    public void RegisterScreen_WhileDisconnected_IsIgnored()
+    {
+        var shell = Shell(out var connect);
+
+        shell.RegisterScreen("health-check", new StubScreen());
+
+        Assert.All(shell.Items, item => Assert.False(item.IsEnabled));
+        Assert.Same(connect, shell.Current);
+    }
+
+    [Fact]
+    public async Task RegisteredScreen_EnablesItsSidebarItem_AndSelectingItShowsIt()
+    {
+        var shell = Shell(out _);
+        await shell.OnSessionOpenedAsync(await _fixture.OpenDemoAsync());
+        var stub = new StubScreen();
+
+        shell.RegisterScreen("health-check", stub);
+        shell.SelectedItem = shell.Items.Single(i => i.Key == "health-check");
+
+        Assert.True(shell.Items.Single(i => i.Key == "health-check").IsEnabled);
+        Assert.Same(stub, shell.Current);
+        Assert.Equal("health-check", shell.SelectedItem?.Key);
     }
 
     private static async Task WaitUntilAsync(Func<bool> condition)
